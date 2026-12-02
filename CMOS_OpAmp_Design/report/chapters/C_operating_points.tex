@@ -1,0 +1,45 @@
+\chapter{Operating points}\label{app:op}
+
+Both tables come from the DC operating point of the follower at $V_{in} = \SI{1.25}{\volt}$ (schematic simulation). Every device passes the saturation check $V_{DS} > V_{GS} - V_{th}$ ($V_{SD} > V_{SG} - |V_{th}|$ for PMOS). The tables leave out the threshold voltages, which come straight from the foundry device models.
+
+\begin{table}[H]
+  \centering
+  \caption{Op-amp A operating point.}
+  \label{tab:opA}
+  \small
+  \begin{tabular}{lrrrrl}
+    \toprule
+    Device & $g_m$ & $g_{ds}$ & $V_{GS}$ & $V_{DS}$ & Region \\
+    \midrule
+    M1 & \SI{1.149}{\milli\siemens} & \SI{1.88}{\micro\siemens} & \SI{805}{\milli\volt} & \SI{1.469}{\volt} & saturation \\
+    M2 & \SI{1.149}{\milli\siemens} & \SI{1.873}{\micro\siemens} & \SI{804.9}{\milli\volt} & \SI{1.474}{\volt} & saturation \\
+    M3 & \SI{2.083}{\milli\siemens} & \SI{13.35}{\micro\siemens} & \SI{-586.1}{\milli\volt} & \SI{-0.586}{\volt} & saturation, below threshold \\
+    M4 & \SI{2.082}{\milli\siemens} & \SI{13.43}{\micro\siemens} & \SI{-586.1}{\milli\volt} & \SI{-0.581}{\volt} & saturation, below threshold \\
+    M5 & \SI{24.66}{\milli\siemens} & \SI{807.4}{\micro\siemens} & \SI{668.8}{\milli\volt} & \SI{1.25}{\volt} & saturation \\
+    M6 & \SI{631.2}{\micro\siemens} & \SI{2.941}{\micro\siemens} & \SI{857.9}{\milli\volt} & \SI{0.858}{\volt} & saturation \\
+    M7 & \SI{1.239}{\milli\siemens} & \SI{17.26}{\micro\siemens} & \SI{857.9}{\milli\volt} & \SI{0.445}{\volt} & saturation \\
+    M8 & \SI{6.357}{\milli\siemens} & \SI{16.7}{\micro\siemens} & \SI{857.9}{\milli\volt} & \SI{1.25}{\volt} & saturation \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Op-amp B operating point. $V_{DS}$ from the node voltages $V_2 = \SI{445.8}{\milli\volt}$, $V_3 = \SI{1.626}{\volt}$, $V_4 = \SI{1.623}{\volt}$, $\Vout = \SI{1.25}{\volt}$.}
+  \label{tab:opB}
+  \small
+  \begin{tabular}{lrrrrl}
+    \toprule
+    Device & $g_m$ & $r_{ds}$ & $V_{GS}$ & $V_{DS}$ & Region \\
+    \midrule
+    M1 & \SI{1.148}{\milli\siemens} & \SI{414}{\kilo\ohm} & \SI{804.1}{\milli\volt} & \SI{1.180}{\volt} & saturation \\
+    M2 & \SI{1.148}{\milli\siemens} & \SI{413}{\kilo\ohm} & \SI{804.2}{\milli\volt} & \SI{1.177}{\volt} & saturation \\
+    M3 & \SI{670.9}{\micro\siemens} & \SI{312}{\kilo\ohm} & \SI{-874.4}{\milli\volt} & \SI{-0.874}{\volt} & saturation \\
+    M4 & \SI{670.9}{\micro\siemens} & \SI{313}{\kilo\ohm} & \SI{-874.4}{\milli\volt} & \SI{-0.877}{\volt} & saturation \\
+    M5 & \SI{6.838}{\milli\siemens} & \SI{50}{\kilo\ohm} & \SI{-877.3}{\milli\volt} & \SI{-1.25}{\volt} & saturation \\
+    M6 & \SI{631.2}{\micro\siemens} & \SI{343.2}{\kilo\ohm} & \SI{857.9}{\milli\volt} & \SI{0.858}{\volt} & saturation \\
+    M7 & \SI{1.239}{\milli\siemens} & \SI{58}{\kilo\ohm} & \SI{857.9}{\milli\volt} & \SI{0.446}{\volt} & saturation \\
+    M8 & \SI{6.357}{\milli\siemens} & \SI{59.9}{\kilo\ohm} & \SI{857.9}{\milli\volt} & \SI{1.25}{\volt} & saturation \\
+    \bottomrule
+  \end{tabular}
+\end{table}

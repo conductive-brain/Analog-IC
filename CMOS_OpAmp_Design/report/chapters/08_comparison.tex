@@ -1,0 +1,97 @@
+\chapter{Comparison: why the two op-amps differ}\label{ch:concl}
+
+\Cref{tab:compare} puts the two op-amps side by side. They share the bias network, the input pair (\SI{100}{\micro\meter} by \SI{2}{\micro\meter}, about \SI{98}{\micro\ampere} per side, $g_{m1} = \SI{1.149}{\milli\siemens}$ in both) and the supply current of \SI{1.31}{\milli\ampere}. The output stage differs, and it also changed the sizing of the mirror load. The sections below trace each difference in the table to one of these two changes, with the equations of \cref{ch:theory,ch:opa-theory,ch:opb-theory} and the operating points of \cref{app:op}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Op-amp A against op-amp B, schematic simulation at nominal conditions unless marked as hand values. Op-amp A with $C_c = \SI{20}{\pico\farad}$, op-amp B with $R_z = \SI{157.3}{\ohm}$ and $C_c = \SI{2.745}{\pico\farad}$, unless stated.}
+  \label{tab:compare}
+  \small
+  \begin{tabular}{p{0.36\textwidth}p{0.27\textwidth}p{0.27\textwidth}}
+    \toprule
+    Quantity & Op-amp A & Op-amp B \\
+    \midrule
+    Output stage & NMOS source follower & PMOS common source \\
+    Mirror M3, M4 ($W/L$ in \si{\micro\meter}) & 900/0.56, below threshold & 50/1, strong inversion \\
+    First-stage gain $A_1$ (AC) & \SI{74.76}{\volt\per\volt} & \SI{208.8}{\volt\per\volt} \\
+    Output-stage gain & 0.876 & \SI{124.7}{\volt\per\volt} \\
+    Open-loop gain, no load & \SI{36.32}{\decibel} & \SI{88.32}{\decibel} \\
+    Open-loop gain, $R_L = \SI{100}{\ohm}$ & \SI{33.67}{\decibel} & \SI{39.86}{\decibel} \\
+    Open-loop output resistance (hand) & \SI{35.5}{\ohm} & \SI{27.25}{\kilo\ohm} \\
+    Follower output resistance & \SI{0.534}{\ohm} & \SI{1.01}{\ohm} \\
+    Stable as a follower without compensation & yes (\SI{73.9}{\degree}) & no (oscillates) \\
+    Compensation & \SI{20}{\pico\farad} to ground & \SI{2.745}{\pico\farad} Miller \\
+    Unity-gain frequency & \SI{7.46}{\mega\hertz} & \SI{58.14}{\mega\hertz} \\
+    Phase margin & \SI{88.1}{\degree} & \SI{60.0}{\degree} \\
+    Follower bandwidth & \SI{7.705}{\mega\hertz} & \SI{96.46}{\mega\hertz} \\
+    Slew rate (hand) & \SI{9.2}{\volt\per\micro\second} at node 4 & \SI{71.4}{\volt\per\micro\second} \\
+    CMRR & \SI{86.65}{\decibel} & \SI{72.1}{\decibel} \\
+    Follower range, no load & about \SI{0.1}{\volt} to \SI{1.75}{\volt} & near \SI{0}{\volt} to about \SI{2.3}{\volt} \\
+    Load current, source / sink & \SI{4.36}{\milli\ampere} / \SI{-1.01}{\milli\ampere} & \SI{7.49}{\milli\ampere} / \SI{-1.01}{\milli\ampere} \\
+    Systematic input offset & \SI{62.5}{\micro\volt} ($R_L$ connected) & about \SI{0.7}{\milli\volt} \\
+    Supply current & \SI{1.31}{\milli\ampere} & \SI{1.31}{\milli\ampere} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Mirror sizing and first-stage gain}\label{sec:cmp-mirror}
+
+Both op-amps balance the mirror ($V_3 = V_4$), but the output stage sets how. In op-amp A the gate-source voltage of the follower stacks under node 4, so by \cref{eq:headroom} $V_{SG3} + V_{GS5}$ must fit in \SI{1.25}{\volt} at a \SI{1.25}{\volt} output. M3 and M4 end up just below threshold ($g_{m3}/I_D = \SI{21.3}{\per\volt}$), and carrying \SI{98}{\micro\ampere} there takes \SI{900}{\micro\meter} of width at \SI{0.56}{\micro\meter}. In op-amp B node 4 drives only the gate of M5, and the width ratio of \cref{eq:zeroOffset} sets the balance. Its mirror runs in strong inversion at $V_{SG3} = \SI{874}{\milli\volt}$ with \SI{50}{\micro\meter} at \SI{1}{\micro\meter}.
+
+The short, wide mirror of op-amp A has four times the output conductance: $g_{ds4} = \SI{13.43}{\micro\siemens}$ against \SI{3.19}{\micro\siemens} ($1/\SI{313}{\kilo\ohm}$) in op-amp B. Node 4 therefore has \SI{65.35}{\kilo\ohm} in op-amp A and \SI{178}{\kilo\ohm} in op-amp B, and with the same $g_{m1}$, \cref{eq:A1} gives \SI{75.1}{\volt\per\volt} against \SI{204.4}{\volt\per\volt}. Simulation agrees: \SI{74.76}{\volt\per\volt} and \SI{208.8}{\volt\per\volt}. The first stage of op-amp B gains 2.8 times more, before the output stage adds anything.
+
+\section{Open-loop gain}\label{sec:cmp-gain}
+
+By \cref{eq:A0} the open-loop gain is $A_1$ times the output-stage gain. The follower of op-amp A passes 0.876 of node 4 (\cref{eq:ASF}, below 1 by construction), while the common-source stage of op-amp B multiplies it by \SI{124.7}{\volt\per\volt} (\cref{eq:A2}). Of the \SI{52.0}{\decibel} between \SI{36.32}{\decibel} and \SI{88.32}{\decibel}, the first stage contributes $20\log_{10}(208.8/74.76) = \SI{8.9}{\decibel}$ and the output stage $20\log_{10}(124.7/0.876) = \SI{43.1}{\decibel}$.
+
+\section{Output resistance and resistive load}\label{sec:cmp-load}
+
+\Cref{eq:RoutSF} with the fitted $g_{mb5}$ of \cref{sec:opa-gain} gives \SI{35.5}{\ohm} for the follower of op-amp A. \Cref{eq:A2} gives $r_{ds5}\parallel r_{ds8} = \SI{27.25}{\kilo\ohm}$ for op-amp B, about 770 times more.
+
+A \SI{100}{\ohm} load therefore costs op-amp A little: its follower gain falls from 0.876 to 0.645 and the open-loop gain loses \SI{2.65}{\decibel}. In op-amp B the load replaces the \SI{27.25}{\kilo\ohm} at the output, and the second-stage gain falls below unity: $98.4/208.8 = 0.47$ in simulation, against $g_{m5}R_L \approx 0.68$ by hand. The open-loop gain loses \SI{48.5}{\decibel}. Op-amp B still keeps \SI{6.2}{\decibel} more gain with this load: its first stage adds \SI{8.9}{\decibel} over op-amp A, and its loaded output stage gives back \SI{2.7}{\decibel} ($20\log_{10}(0.47/0.645)$).
+
+In the follower, \cref{eq:follower} divides each output resistance by $1 + A_0$. Op-amp A divides \SI{35.5}{\ohm} by 66.5 and reaches \SI{0.534}{\ohm}. Op-amp B divides \SI{27.25}{\kilo\ohm} by \num{26051} and reaches \SI{1.05}{\ohm} by hand, \SI{1.01}{\ohm} in simulation. The two closed-loop values come out close for opposite reasons: op-amp A starts from a low resistance with little loop gain, op-amp B from a high resistance with a large loop gain.
+
+\section{Stability and compensation}\label{sec:cmp-stab}
+
+Op-amp A has one high-resistance node, node 4. Its output is a low-resistance node, and \cref{eq:pSF} places the follower pole at $(g_{m5}+g_{mb5})/(2\pi C_L) \approx \SI{2.2}{\giga\hertz}$ (hand, fitted $g_{mb5}$). Below the mirror pair and that pole, op-amp A behaves as a single-pole amplifier, and it reaches a \SI{73.9}{\degree} phase margin with no compensation capacitor at all. Op-amp B has two high-resistance nodes, node 4 (\SI{178}{\kilo\ohm}) and the output (\SI{27.25}{\kilo\ohm}), each with its own capacitance. With two low-frequency poles under an \SI{88}{\decibel} gain, the theory leaves little phase at the unity-gain frequency, and in the transient test the follower oscillates until the Miller network splits the poles (\cref{sec:compB}). The open-loop AC bench reads \SI{54}{\degree} instead, a disagreement listed in \cref{sec:cmp-limits}.
+
+The two compensation capacitors in \cref{tab:compare} meet different targets. Op-amp A meets \SI{60}{\degree} without any capacitor; the \SI{20}{\pico\farad} of the follower tests buys \SI{88.1}{\degree} at the cost of bandwidth. Op-amp B needs \SI{2.745}{\pico\farad} to reach \SI{60}{\degree}. At the same capacitance the two op-amps follow similar bandwidth laws: $g_{m1}/(2\pi C_c)$ for op-amp B by \cref{eq:GB}, and $g_{m1}A_{SF}/(2\pi(C_4 + C_c))$ for op-amp A by \cref{eq:shuntUGB}. Op-amp A loses the factor $A_{SF} = 0.876$ and the \SI{1.316}{\pico\farad} that node 4 already carries, most of it from the wide mirror and follower. At $C_c = \SI{2}{\pico\farad}$ the hand values are \SI{48.1}{\mega\hertz} for op-amp A and \SI{91.4}{\mega\hertz} for op-amp B, and simulation gives \SI{44.95}{\mega\hertz} at \SI{78}{\degree} and \SI{74.57}{\mega\hertz} at \SI{52.1}{\degree} (\cref{tab:opa-cc,tab:opb-cc}, \cref{fig:opa-ac2,fig:opb-ac2}). At equal capacitance op-amp B is faster and op-amp A more stable.
+
+The follower bandwidths in \cref{tab:compare}, \SI{7.705}{\mega\hertz} and \SI{96.46}{\mega\hertz}, follow from these choices. Op-amp A runs with 7.3 times the capacitor and a single pole. Op-amp B runs at \SI{60}{\degree}, where the closed-loop response peaks a little and extends past the unity-gain frequency (\cref{sec:opb-follower}).
+
+\section{Slew rate}\label{sec:cmp-sr}
+
+Both slew rates come from the tail current $I_7 = \SI{195.9}{\micro\ampere}$ charging a capacitor: $C_4 + C_c$ in op-amp A (\cref{eq:SRA}) and $C_c$ in op-amp B (\cref{eq:SRB}). The ratio of \SI{71.4}{\volt\per\micro\second} to \SI{9.2}{\volt\per\micro\second} is the ratio of the capacitors. At equal $C_c = \SI{20}{\pico\farad}$ the hand values are \SI{9.2}{\volt\per\micro\second} and \SI{9.8}{\volt\per\micro\second}; the difference is the \SI{1.316}{\pico\farad} of node 4 in op-amp A.
+
+\section{Output range and load current}\label{sec:cmp-range}
+
+The follower of op-amp A stops near \SI{1.75}{\volt} because of its output stage: by \cref{eq:outA} the output sits $V_{GS5} \approx \SI{0.67}{\volt}$ below node 4, and node 4 cannot rise above $\VDD$ minus the saturation voltage of M4. Its input stage would allow more: \cref{eq:icmr} gives \SI{2.61}{\volt} (hand). Op-amp B stops near \SI{2.3}{\volt} because of its input stage, at the \SI{2.32}{\volt} of \cref{eq:icmr}; its output stage alone swings to \SI{2.45}{\volt} in the open-loop sweep. The two op-amps therefore hit different limits: the output stage in A, the input stage in B.
+
+Both output stages are class A, so both sink no more than $I_8 = \SI{1.01}{\milli\ampere}$ \cite[p.~050-3]{allen_l050}. Sourcing differs. With $R_L = \SI{100}{\ohm}$ returned to \SI{1.25}{\volt}, the source current equals $(\Vout - \SI{1.25}{\volt})/R_L$, so the simulated \SI{4.36}{\milli\ampere} and \SI{7.49}{\milli\ampere} mean the outputs reach \SI{1.69}{\volt} and \SI{2.00}{\volt} (derived from the simulated currents). The follower of op-amp A again loses $V_{GS5}$ below node 4, and $V_{GS5}$ grows with the current; the PMOS of op-amp B pulls its drain toward $\VDD$.
+
+\section{Common-mode rejection}\label{sec:cmp-cmrr}
+
+\Cref{eq:CMRR} holds for both op-amps, because the output stage scales differential and common-mode signals at node 4 alike. It predicts close values: \SI{85.2}{\decibel} for op-amp A ($g_{mb1} = 0$) and \SI{84.0}{\decibel} for op-amp B. The wide mirror of op-amp A has 3.1 times the $g_{m3}$ (\SI{2.083}{\milli\siemens} against \SI{0.671}{\milli\siemens}), which raises the CMRR, and 2.7 times the conductance at node 4, which lowers it; the two effects cancel to within \SI{1.2}{\decibel}. The simulated gap of \SI{14.55}{\decibel} therefore does not come from the topology. Most of it is the \SI{12}{\decibel} by which op-amp B falls short of its own hand value, which stays open (\cref{sec:opb-cm}).
+
+\section{Systematic offset}\label{sec:cmp-offset}
+
+A difference between $V_4$ and $V_3$ at the operating point needs a differential input of $(V_4 - V_3)/A_1$ to hold the output in place. In op-amp A, $V_4 - V_3 = \SI{5}{\milli\volt}$ refers to $\SI{5}{\milli\volt}/75.1 = \SI{67}{\micro\volt}$, close to the \SI{62.5}{\micro\volt} from the loaded open-loop sweep. In op-amp B, $|V_4 - V_3| = \SI{3}{\milli\volt}$ refers to only \SI{14}{\micro\volt} through $A_1 = \SI{208.8}{\volt\per\volt}$, yet the follower shows about \SI{0.7}{\milli\volt}. The mirror imbalance explains the offset of op-amp A but not that of op-amp B, which joins the open items of \cref{sec:cmp-limits}.
+
+\section{Conclusions}
+
+Op-amp A has one gain stage and one high-resistance node. It gives \SI{36}{\decibel} of gain, an open-loop output resistance of \SI{35.5}{\ohm} (a \SI{100}{\ohm} load costs \SI{2.65}{\decibel} of gain), and a phase margin above \SI{60}{\degree} without any compensation. Its cost is headroom: at a \SI{2.5}{\volt} supply the mirror and the follower share \SI{1.25}{\volt} of gate-source drops. That forces the mirror below threshold, makes the devices large, lowers the first-stage gain through the high output conductance of the short mirror, and stops the output near \SI{1.75}{\volt}.
+
+Op-amp B adds a second gain stage and reaches \SI{88}{\decibel}, with a follower range up to about \SI{2.3}{\volt} and smaller devices. Its two high-resistance nodes make it unstable as a follower until the Miller network splits the poles. With \SI{2.745}{\pico\farad} and \SI{157.3}{\ohm} it reaches \SI{60}{\degree} and a \SI{58.14}{\mega\hertz} unity-gain frequency. Its high open-loop output resistance makes its gain depend on the load, and with \SI{100}{\ohm} the second stage gains less than one.
+
+The hand analysis predicts the first-stage gain of both op-amps within about \SI{2}{\percent}, the swing of the mirror node of op-amp A within \SI{1}{\percent}, the dominant pole of op-amp A within \SI{1}{\percent} across a factor of 650 in compensation capacitance, and the follower output resistance of both op-amps within \SI{4}{\percent}. The body effect, left out of the hand values, accounts for the follower gain of op-amp A and the swing of node 2.
+
+\section{Limitations and next steps}\label{sec:cmp-limits}
+
+\begin{itemize}
+  \item All results are schematic simulations at nominal conditions. Process corners, supply and temperature variation, and Monte Carlo mismatch are not covered, so the offsets above are systematic only.
+  \item Noise, power-supply rejection and input impedance are not reported.
+  \item Op-amp B: without compensation, the open-loop bench predicts a stable margin while the follower oscillates (\cref{sec:opb-uncomp}). A loop-gain (STB) simulation in the follower configuration should settle it.
+  \item Op-amp B: the second-stage gain falls \SI{33}{\percent} short of the hand value, the AC swing of node 3 \SI{15}{\percent} short, the CMRR \SI{12}{\decibel} short (\cref{sec:opb-gain,sec:opb-cm}), and the systematic offset is 50 times the mirror-imbalance estimate (\cref{sec:cmp-offset}). Reading the operating point inside the open-loop test benches, and a follower-form CMRR test, are the next checks.
+  \item The layouts, physical verification and post-layout results follow in Part~2.
+\end{itemize}

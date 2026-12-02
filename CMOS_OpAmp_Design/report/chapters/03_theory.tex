@@ -1,0 +1,134 @@
+\chapter{Shared theory}\label{ch:theory}
+
+Both op-amps share the bias network and the input stage, so this chapter covers their theory once, together with the feedback relations of the follower, the stability criterion and the input range. \Cref{ch:opa-theory,ch:opb-theory} add the theory of each output stage and its compensation. Results taken from the literature cite their source and page. Results derived in this report say so; the script \texttt{scripts/input\_stage\_small\_signal.py} reproduces them.
+
+\section{Notation}\label{sec:notation}
+
+\Cref{tab:notation} lists the devices. The design follows the usual two-stage numbering for the input stage, but the bias and output devices carry different numbers from the lecture notes cited below, so the table gives both.
+
+\begin{table}[ht]
+  \centering
+  \caption{Device roles and the matching names in the two-stage op-amp of \cite{allen_l160}.}
+  \label{tab:notation}
+  \begin{tabular}{lll}
+    \toprule
+    Device & Role & Name in \cite{allen_l160} \\
+    \midrule
+    M1, M2 & NMOS input pair & M1, M2 \\
+    M3, M4 & PMOS current-mirror load, M3 diode-connected & M3, M4 \\
+    M6 & NMOS bias diode, carries $I_B$ & bias network \\
+    M7 & NMOS tail current source, $I_7 = I_{B1}$ & M5 \\
+    M8 & NMOS output-stage current source, $I_8 = I_{B2}$ & M7 \\
+    M5 (op-amp A) & NMOS source follower & none \\
+    M5 (op-amp B) & PMOS common-source driver & M6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Node 2 is the common source of M1 and M2. Node 3 is the drain of M1 and M3, the mirror input. Node 4 is the drain of M2 and M4, the output of the first stage. Each device has a transconductance $g_m$, a body transconductance $g_{mb}$ and an output conductance $g_{ds} = 1/r_{ds}$. $C_3$ and $C_4$ are the total capacitances from nodes 3 and 4 to AC ground, $C_L$ the load capacitance, $C_c$ the compensation capacitor and $R_z$ the nulling resistor of op-amp B. $G_L = 1/R_L$ stands for a resistive load, zero when none is connected.
+
+In op-amp A, M1 takes the non-inverting input. In op-amp B, M2 takes it, because the common-source second stage inverts. The equations give magnitudes with $v_{id} = v_{in.p} - v_{in.n}$ and $v_{ic}$ for a common-mode input.
+
+\section{Bias network}\label{sec:bias}
+
+M6, M7 and M8 share the gate voltage and the channel length, and the layout builds them from identical unit cells: one for M6, two for M7, ten for M8. In saturation their drain currents scale with width:
+\begin{equation}
+  I_7 = \frac{W_7}{W_6}\, I_B , \qquad I_8 = \frac{W_8}{W_6}\, I_B
+  \label{eq:mirror}
+\end{equation}
+Channel-length modulation adds an error that depends on the drain voltages. With the square-law model and the parameter $\lambda$:
+\begin{equation}
+  \frac{I_7}{I_6} = \frac{W_7}{W_6}\cdot\frac{1+\lambda V_{DS7}}{1+\lambda V_{DS6}}
+  \label{eq:mirrorlambda}
+\end{equation}
+M6 is diode-connected, so $V_{DS6} = V_{GS6}$. M7 sits at $V_{DS7} = V_2$, which is lower, so $I_7$ comes out a little below $2I_B$.
+
+\section{Input stage}\label{sec:input}
+
+\subsection{Differential gain}
+
+A differential input raises the current of one input transistor and lowers the other by the same amount. The mirror copies the change in $I_1$ to node 4, where it adds to the change in $I_2$. Node 4 has a high resistance, the output resistances of M2 and M4 in parallel, so the first-stage gain is \cite[p.~160-3]{allen_l160}
+\begin{equation}
+  A_1 = \frac{v_4}{v_{id}} = \frac{g_{m1}}{g_{ds2}+g_{ds4}} = g_{m1}\,(r_{ds2}\parallel r_{ds4})
+  \label{eq:A1}
+\end{equation}
+To raise $A_1$, raise $g_{m1}$ or lower $g_{ds2}$ and $g_{ds4}$ with longer channels.
+
+\subsection{Internal nodes}
+
+Nodes 2 and 3 also move with a differential input. Kirchhoff's current law at nodes 2, 3 and 4 with the small-signal model, solved to leading order in $g_{ds}/g_m$, gives (derived here):
+\begin{equation}
+  \frac{v_3}{v_{id}} \approx \frac{g_{m1}}{2g_{m3}}\cdot\frac{g_{ds4}}{g_{ds2}+g_{ds4}}
+  \label{eq:v3}
+\end{equation}
+\begin{equation}
+  \frac{v_2}{v_{id}} \approx \frac{g_{ds2}}{2\,(g_{ds2}+g_{ds4})}\cdot\frac{g_{m1}}{g_{m1}+g_{mb1}}
+  \label{eq:v2}
+\end{equation}
+Node 3 sees the low resistance $1/g_{m3}$ of the diode-connected M3, so it swings little. In a pair with identical drain loads, node 2 would stay still. It moves here because the two drains see different loads: M1 drives $1/g_{m3}$, while M2 drives $r_{ds2}\parallel r_{ds4}$. The factor $g_{ds2}/(g_{ds2}+g_{ds4})$ measures that imbalance. If M4 sets most of the conductance at node 4 ($g_{ds4} \gg g_{ds2}$), the swing at node 2 becomes small and \cref{eq:v3} approaches $g_{m1}/(2g_{m3})$.
+
+\subsection{Common-mode gain and CMRR}
+
+With the same signal $v_{ic}$ on both inputs, node 2 follows the inputs and the tail current changes by $g_{ds7}v_2$. Each input transistor carries half of that change. The mirror cancels most of it at node 4, and the residue gives, for matched halves ($g_{ds1}=g_{ds2}$, $g_{ds3}=g_{ds4}$) (derived here):
+\begin{equation}
+  A_{cm1} = \frac{v_4}{v_{ic}} \approx -\frac{g_{ds7}}{2g_{m3}}\cdot\frac{g_{m1}}{g_{m1}+g_{mb1}}
+  \label{eq:Acm}
+\end{equation}
+At low frequency the output stage multiplies the signal at node 4 by the same factor, whether that signal came from a differential or a common-mode input. The CMRR of the whole op-amp therefore equals that of the input stage, whichever output stage follows:
+\begin{equation}
+  \mathrm{CMRR} = \left|\frac{A_1}{A_{cm1}}\right| \approx \frac{2g_{m3}\,(g_{m1}+g_{mb1})}{g_{ds7}\,(g_{ds2}+g_{ds4})}
+  \label{eq:CMRR}
+\end{equation}
+A tail source with a low $g_{ds7}$ and a mirror with a high $g_{m3}$ both raise it.
+
+\subsection{Mirror pole and zero}
+
+The capacitance $C_3$ at node 3, which includes the gate capacitances of M3 and M4, creates a pole and a zero \cite[p.~120-15]{allen_l120}:
+\begin{equation}
+  p_3 = -\frac{g_{m3}}{C_3}, \qquad z_3 = -\frac{2g_{m3}}{C_3}
+  \label{eq:mirrorpz}
+\end{equation}
+The zero sits one octave above the pole and cancels part of its phase lag. In most designs the pair lies above the unity-gain frequency and has little effect on stability \cite[p.~120-16]{allen_l120}. Wide mirror devices raise $C_3$ and move the pair down in frequency.
+
+\subsection{Input common-mode range}
+
+For an NMOS input pair with $V_{SS} = 0$, the input common-mode range is \cite[p.~160-3]{allen_l160}
+\begin{equation}
+  V_{in,max} = V_{DD} - V_{SG3} + V_{th1}, \qquad V_{in,min} = V_{GS1} + V_{DS7,sat}
+  \label{eq:icmr}
+\end{equation}
+Above $V_{in,max}$, M1 leaves saturation; below $V_{in,min}$, the tail source M7 does. Each output stage adds its own output limits (\cref{sec:rangeA,sec:rangeB}).
+
+\section{Open-loop gain and the follower}\label{sec:follower}
+
+The open-loop gain is the product of the first-stage gain and the gain of the output stage:
+\begin{equation}
+  A_0 = A_1\,A_{out}
+  \label{eq:A0}
+\end{equation}
+\Cref{ch:opa-theory,ch:opb-theory} give $A_{out}$ for each op-amp. In the follower the output drives the inverting input with no feedback network, so the feedback factor is $F = 1$, the worst case for stability \cite[p.~120-8]{allen_l120}. Negative feedback with loop gain $A_0$ gives the closed-loop gain and output resistance (derived here):
+\begin{equation}
+  \frac{v_{out}}{v_{in}} = \frac{A_0}{1+A_0}, \qquad R_{out,cl} = \frac{R_{out}}{1+A_0}
+  \label{eq:follower}
+\end{equation}
+An output error $\Delta V_{out}$ with zero differential input refers to the input as
+\begin{equation}
+  V_{os} = \frac{\Delta V_{out}}{A_0}
+  \label{eq:Vos}
+\end{equation}
+Systematic offset appears even with matched devices, for example when $V_3 \neq V_4$. Mismatch offset comes from random differences between devices, and simulation shows it only through Monte Carlo runs \cite[p.~240-5]{allen_l240}.
+
+\section{Stability and phase margin}\label{sec:pm}
+
+With the loop gain $L(s) = -A(s)F(s)$, the phase margin is the phase of $L$ at the frequency where $|L| = 1$ \cite[p.~120-4]{allen_l120}. Plotted as $\arg[-A(j\omega)F(j\omega)]$, the phase starts at \SI{180}{\degree} at low frequency, and the phase margin is the angle left above \SI{0}{\degree} at the unity-gain frequency \cite[p.~120-4]{allen_l120}. The open-loop test benches of \cref{ch:opa,ch:opb} plot this quantity, so the phase read there at $f_{UGB}$ is the phase margin:
+\begin{equation}
+  \mathrm{PM} = \arg\left[L(j\omega_{0\mathrm{dB}})\right] = \varphi(f_{UGB})
+  \label{eq:PM}
+\end{equation}
+The phase margin should be at least \SI{45}{\degree}, and \SI{60}{\degree} or more is better \cite[p.~120-5]{allen_l120}. For a closed-loop response close to second order, the damping ratio $\zeta$ links the phase margin to the step overshoot \cite[p.~240-14]{allen_l240}:
+\begin{equation}
+  \mathrm{PM} = \cos^{-1}\left(\sqrt{4\zeta^4+1}-2\zeta^2\right), \qquad
+  \mathrm{OS} = 100\,\exp\left(-\frac{\zeta\pi}{\sqrt{1-\zeta^2}}\right)\ \%
+  \label{eq:overshoot}
+\end{equation}
+A \SI{5}{\percent} overshoot corresponds to a phase margin of about \SI{64}{\degree} \cite[p.~240-14]{allen_l240}.

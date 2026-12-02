@@ -1,0 +1,48 @@
+\chapter{Test benches}\label{app:tb}
+
+Every bench uses $\VDD = \SI{2.5}{\volt}$, $\VSS = \SI{0}{\volt}$, an ideal \SI{100}{\micro\ampere} source for $I_B$, an input common-mode level of \SI{1.25}{\volt} and a \SI{2}{\pico\farad} load, unless stated. The figures show the benches of op-amp A; op-amp B uses the same benches with its own symbol.
+
+\section{Open-loop DC sweep}
+
+The non-inverting input sits at \SI{1.25}{\volt} and a DC source sweeps the inverting input from \SI{0}{\volt} to \SI{2.5}{\volt} (\cref{fig:tb-dc}). The full sweep shows the comparator-like transfer. A fine sweep around the balance point gives the slope (gain) and the output error (systematic offset) \cite[p.~240-2]{allen_l240}. A second version adds $R_L = \SI{100}{\ohm}$ from the output to a \SI{1.25}{\volt} source and measures the load current (\cref{fig:tb-rl}).
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{TB_openloop_dc}\caption{Without load}\label{fig:tb-dc}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{TB_openloop_rl}\caption{With $R_L = \SI{100}{\ohm}$}\label{fig:tb-rl}\end{subfigure}
+  \caption{Open-loop DC test benches (Cadence schematics).}
+\end{figure}
+
+\section{Open-loop AC bench}
+
+A \SI{1}{\mega\ohm} resistor from the output to the inverting input and a \SI{1}{\farad} capacitor from the inverting input to the signal source close the loop at DC only, so the op-amp sets its own operating point; at any signal frequency the capacitor holds the inverting input to the source and the loop is open. The arrangement is the large-$RC$ method of \cite[p.~240-3]{allen_l240}; the $RC$ corner sits near \SI{0.16}{\micro\hertz}. Two voltage-controlled sources with gains of $+0.5$ and $-0.5$ split one AC source into the two inputs, so the differential input equals the source (\cref{fig:tb-ac}). The AC analysis runs from \SI{10}{\hertz} to \SI{1}{\giga\hertz}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{TB_ac}
+  \caption{Open-loop AC test bench (Cadence schematic).}
+  \label{fig:tb-ac}
+\end{figure}
+
+\section{Common-mode bench}
+
+The same large-$RC$ arrangement holds the operating point, but one AC source now drives both inputs together, so the output measures the common-mode gain (\cref{fig:tb-cm}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{TB_cm}
+  \caption{Common-mode test bench (Cadence schematic).}
+  \label{fig:tb-cm}
+\end{figure}
+
+\section{Follower bench}
+
+The output connects to the inverting input, and a source on the non-inverting input provides the DC level plus the test signal (\cref{fig:tb-cl}): a DC sweep from \SI{0}{\volt} to \SI{2.5}{\volt} for the range, a \SI{45}{\milli\volt} sine at \SI{10}{\kilo\hertz}, an AC source for the bandwidth, and a \SI{500}{\milli\volt} square wave at \SI{1}{\mega\hertz} for the step response. A variant adds $R_L = \SI{100}{\ohm}$ to \SI{1.25}{\volt}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\textwidth]{TB_closedloop}
+  \caption{Follower test bench (Cadence schematic).}
+  \label{fig:tb-cl}
+\end{figure}

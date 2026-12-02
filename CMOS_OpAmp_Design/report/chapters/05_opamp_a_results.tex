@@ -1,0 +1,179 @@
+\chapter{Op-amp A: simulation results}\label{ch:opa}
+
+All numbers in this chapter come from schematic simulation at nominal conditions, with the follower input at \SI{1.25}{\volt} unless stated otherwise. Hand values use \cref{ch:theory,ch:opa-theory} with the simulated operating point of \cref{app:op}. The folder \texttt{Plots\_Opamp\_A} of the repository holds every plot of these simulations, one subfolder per test bench.
+
+\section{Sizing and operating point}\label{sec:opa-op}
+
+The assignment asked for $V_4$ near \SI{2}{\volt} and a balanced mirror. The final sizing gives $V_3 = \SI{1.914}{\volt}$ and $V_4 = \SI{1.919}{\volt}$, \SI{5}{\milli\volt} apart, with $I_3 = \SI{98.0}{\micro\ampere}$ and $I_4 = \SI{97.9}{\micro\ampere}$ (simulation).
+
+The headroom equation \cref{eq:headroom} explains the unusual sizes in \cref{tab:sizes}. In simulation, $V_{SG3} + V_{GS5} = \SI{0.586}{\volt} + \SI{0.669}{\volt} = \SI{1.255}{\volt}$, against $\VDD - \Vout = \SI{1.25}{\volt}$. The thresholds of the two devices take almost all of that, so little overdrive remains: M3 and M4 run just below threshold, with $g_{m3}/I_D = \SI{2.083}{\milli\siemens}/\SI{98}{\micro\ampere} = \SI{21.3}{\per\volt}$. Carrying \SI{98}{\micro\ampere} at that bias takes a \SI{900}{\micro\meter} wide mirror and an \SI{800}{\micro\meter} by \SI{0.28}{\micro\meter} follower. All devices operate in saturation (\cref{app:op}).
+
+\section{Small-signal gains}\label{sec:opa-gain}
+
+\Cref{tab:opa-gain} compares the hand values with the open-loop AC simulation and with the slope of the open-loop DC sweep. $A_1$ and the node-3 swing need only $g_m$ and $g_{ds}$ and match within \SI{1}{\percent}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Op-amp A: hand analysis against schematic simulation. Hand values from the equations listed, with $g_{mb} = 0$ unless stated.}
+  \label{tab:opa-gain}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    Quantity & Equation & Hand & Simulation \\
+    \midrule
+    $A_1 = v_4/v_{id}$ & \eqref{eq:A1} & \SI{75.1}{\volt\per\volt} (\SI{37.5}{\decibel}) & \SI{74.76}{\volt\per\volt} AC, \SI{75.22}{\volt\per\volt} DC slope \\
+    $v_3/v_{id}$ & \eqref{eq:v3} & \SI{0.241}{\volt\per\volt} & \SI{0.241}{\volt\per\volt} AC, \SI{0.239}{\volt\per\volt} DC slope \\
+    $v_2/v_{id}$ & \eqref{eq:v2} & \SI{0.060}{\volt\per\volt} & \SI{0.049}{\volt\per\volt} AC \\
+    $A_{SF} = v_{out}/v_4$ & \eqref{eq:ASF} & 0.968 & 0.876 AC \\
+    $A_0$, no load & \eqref{eq:A0A} & \SI{72.7}{\volt\per\volt} (\SI{37.2}{\decibel}) & \SI{65.5}{\volt\per\volt} (\SI{36.32}{\decibel}) \\
+    $A_0$, $R_L = \SI{100}{\ohm}$ & \eqref{eq:ASF}, $g_{mb5}$ fitted & \SI{48.5}{\volt\per\volt} (\SI{33.7}{\decibel}) & \SI{48.2}{\volt\per\volt} AC, \SI{47.99}{\volt\per\volt} DC slope \\
+    $R_{out,cl}$, no load & \eqref{eq:RoutSF}, \eqref{eq:follower} & \SI{0.534}{\ohm} & \SI{0.534}{\ohm} \\
+    $R_{out,cl}$, $R_L = \SI{100}{\ohm}$ & \eqref{eq:RoutSF}, \eqref{eq:follower} & \SI{0.532}{\ohm} & \SI{0.532}{\ohm} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Two results fall below the hand values, and both involve the body effect, which the hand values leave out. The follower gain is 0.876 instead of 0.968. Solving \cref{eq:ASF} for the body transconductance gives $g_{mb5} \approx \SI{2.7}{\milli\siemens}$, about \SI{11}{\percent} of $g_{m5}$. With that value fitted, two independent checks hold: the gain with a \SI{100}{\ohm} load (\SI{48.5}{\volt\per\volt} against \SI{48.2}{\volt\per\volt}) and the closed-loop output resistance (\SI{0.534}{\ohm} in both). Node 2 moves less than \cref{eq:v2} predicts with $g_{mb1} = 0$; the simulated value fits $g_{mb1} \approx 0.23\,g_{m1}$. M1 sits at $V_{SB} = \SI{0.45}{\volt}$ and M5 at \SI{1.25}{\volt}, and the body effect weakens as $V_{SB}$ grows, which fits the smaller ratio for M5. Both $g_{mb}$ values come from fits to the simulated gains; the report does not read them from the simulator.
+
+\section{Open-loop response and compensation}\label{sec:opa-ac}
+
+Without a compensation capacitor (\cref{fig:opa-ac0}), the open-loop gain is \SI{36.32}{\decibel} up to a pole at \SI{1.851}{\mega\hertz}, and unity gain falls at \SI{104.83}{\mega\hertz}. The test bench plots the phase starting at \SI{180}{\degree}, so by \cref{eq:PM} the phase read at the unity-gain frequency, \SI{73.9}{\degree}, is the phase margin. Op-amp A is stable as a follower without any compensation: one high-resistance node gives one dominant pole.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{A_ac_cc0}\caption{$C_c = 0$, PM \SI{73.9}{\degree}}\label{fig:opa-ac0}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{A_ac_cc0p1}\caption{$C_c = \SI{0.1}{\pico\farad}$, PM \SI{74}{\degree}}\label{fig:opa-ac01}\end{subfigure}
+
+  \medskip
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{A_ac_cc2p}\caption{$C_c = \SI{2}{\pico\farad}$, PM \SI{78}{\degree}}\label{fig:opa-ac2}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{A_ac_cc20p}\caption{$C_c = \SI{20}{\pico\farad}$, PM \SI{88.1}{\degree}}\label{fig:opa-ac20}\end{subfigure}
+
+  \medskip
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{A_ac_cc65p}\caption{$C_c = \SI{65}{\pico\farad}$, PM \SI{90.0}{\degree}}\label{fig:opa-ac65}\end{subfigure}
+  \caption{Op-amp A without load, open-loop gain (dB, left axis) and phase (degrees, right axis) from \SI{10}{\hertz} to \SI{1}{\giga\hertz}, for each compensation capacitor of \cref{tab:opa-cc}. Phase margins from simulation. As $C_c$ grows, the dominant pole moves down from \SI{1.851}{\mega\hertz} to \SI{36.64}{\kilo\hertz} and the phase at the unity-gain frequency rises toward \SI{90}{\degree}.}
+  \label{fig:opa-ac}
+\end{figure}
+
+Solving \cref{eq:shuntpole} at the uncompensated pole gives the node-4 capacitance: with $R_4 = \SI{65.35}{\kilo\ohm}$, $C_4 = \SI{1.316}{\pico\farad}$. The same equation then predicts the pole for every value of $C_c$ (\cref{tab:opa-cc}; responses in \cref{fig:opa-ac}). The prediction lands within \SI{1}{\percent} of simulation across a factor of 650 in capacitance.
+
+\begin{table}[ht]
+  \centering
+  \caption{Op-amp A without load: dominant pole and unity-gain frequency against $C_c$. Hand pole from \cref{eq:shuntpole} with $C_4 = \SI{1.316}{\pico\farad}$ (fitted at $C_c = 0$); hand $\fUGB$ from \cref{eq:shuntUGB} as $A_0 f_{p1}$ with the simulated $A_0$.}
+  \label{tab:opa-cc}
+  \small
+  \begin{tabular}{rrrrrr}
+    \toprule
+    $C_c$ (\si{\pico\farad}) & $f_{p1}$ hand & $f_{p1}$ sim & $\fUGB$ hand & $\fUGB$ sim & PM sim \\
+    \midrule
+    0 & (fit) & \SI{1.851}{\mega\hertz} & \SI{121}{\mega\hertz} & \SI{104.83}{\mega\hertz} & \SI{73.9}{\degree} \\
+    0.1 & \SI{1.720}{\mega\hertz} & \SI{1.72}{\mega\hertz} & \SI{112.7}{\mega\hertz} & \SI{97.67}{\mega\hertz} & \SI{74}{\degree} \\
+    2 & \SI{734.5}{\kilo\hertz} & \SI{738.3}{\kilo\hertz} & \SI{48.1}{\mega\hertz} & \SI{44.95}{\mega\hertz} & \SI{78}{\degree} \\
+    20 & \SI{114.3}{\kilo\hertz} & \SI{114.8}{\kilo\hertz} & \SI{7.48}{\mega\hertz} & \SI{7.46}{\mega\hertz} & \SI{88.1}{\degree} \\
+    65 & \SI{36.7}{\kilo\hertz} & \SI{36.64}{\kilo\hertz} & \SI{2.41}{\mega\hertz} & \SI{2.4}{\mega\hertz} & \SI{90.0}{\degree} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+At small $C_c$ the product $A_0 f_{p1}$ overestimates $\fUGB$ by up to \SI{15}{\percent}, and the phase at $\fUGB$ falls \SI{16}{\degree} below the single-pole value of \SI{90}{\degree}. Both deviations come from the higher-frequency roots of \cref{sec:input,sec:sf}: the mirror pair of \cref{eq:mirrorpz}, at low frequency here because the mirror is wide, and the follower pole of \cref{eq:pSF}. From \SI{20}{\pico\farad} up the response behaves as single-pole: the phase margin reaches \SI{88.1}{\degree} at \SI{20}{\pico\farad} and \SI{90.0}{\degree} at \SI{65}{\pico\farad}, and the hand values of $\fUGB$ fall within \SI{0.5}{\percent} of simulation. The follower tests use $C_c = \SI{20}{\pico\farad}$: phase margin \SI{88.1}{\degree} at a unity-gain frequency of \SI{7.46}{\mega\hertz} (\cref{fig:opa-ac20}).
+
+With $R_L = \SI{100}{\ohm}$ the low-frequency gain drops to \SI{33.67}{\decibel}, and the phase margins rise to \SI{78.3}{\degree}, \SI{78.4}{\degree}, \SI{81.8}{\degree} and \SI{89.2}{\degree} for $C_c$ = 0, 0.1, 2 and \SI{20}{\pico\farad} (simulation). The dominant pole also moves, from \SI{1.851}{\mega\hertz} to \SI{1.63}{\mega\hertz} at $C_c = 0$, although $R_4$ does not change. The load lowers the follower gain, and the gate-source capacitance of M5 appears at node 4 multiplied by $1 - A_{SF}$, the bootstrapping that \cite[p.~080-2]{allen_l080} shows for the emitter follower:
+\begin{equation}
+  C_4 = C_{4,0} + C_{gs5}\,(1 - A_{SF})
+  \label{eq:bootstrap}
+\end{equation}
+The two poles give $C_4 = \SI{1.316}{\pico\farad}$ at $A_{SF} = 0.876$ and \SI{1.494}{\pico\farad} at $A_{SF} = 0.645$, so $C_{gs5} \approx \SI{0.78}{\pico\farad}$ (derived here).
+
+\section{Large-signal behaviour in open loop}\label{sec:opa-large}
+
+Swept as a comparator (\cref{fig:opa-dc}), the output switches between about \SI{1.75}{\volt} and \SI{0.05}{\volt}. With $R_L = \SI{100}{\ohm}$ returned to \SI{1.25}{\volt} (\cref{fig:opa-il}), the load current reaches \SI{4.36}{\milli\ampere} when M5 sources it and \SI{-1.01}{\milli\ampere} when the output sinks it. The sink limit equals $I_8$, as expected for a class-A stage \cite[p.~050-3]{allen_l050}.
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{A_dc_transfer}\caption{Output (dark blue) against $V_{in.n}$, $V_{in.p} = \SI{1.25}{\volt}$}\label{fig:opa-dc}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{A_load_current}\caption{Load current, $R_L = \SI{100}{\ohm}$}\label{fig:opa-il}\end{subfigure}
+  \caption{Op-amp A, open-loop DC sweep of the inverting input from \SI{0}{\volt} to \SI{2.5}{\volt}.}
+\end{figure}
+
+A fine sweep around the balance point, with $R_L$ connected, gives $\Vout = \SI{1.247}{\volt}$ at $V_{in.n} = V_{in.p} = \SI{1.25}{\volt}$. The \SI{3}{\milli\volt} output error over the loaded gain of \SI{48}{\volt\per\volt} refers to \SI{62.5}{\micro\volt} at the input by \cref{eq:Vos}. That value is the systematic offset with the load; mismatch offset needs Monte Carlo runs, which this report does not include.
+
+\section{Follower}\label{sec:opa-follower}
+
+\paragraph{Range.} The follower output tracks its input from about \SI{0.1}{\volt} to \SI{1.75}{\volt} (\cref{fig:opa-fdc,fig:opa-ferr}). The upper limit follows \cref{eq:outA}: node 4 cannot rise above $\VDD$ minus the small saturation voltage of M4, and the output sits $V_{GS5} \approx \SI{0.67}{\volt}$ below it, about \SI{1.73}{\volt} for \SI{0.1}{\volt} across M4. At the low end the follower keeps tracking below the \SI{1.09}{\volt} of \cref{eq:icmr}: once M7 leaves saturation the tail current falls, but the loop keeps enough gain to hold the output error small.
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{A_follower_dc}\caption{$V_{in}$ and $\Vout$}\label{fig:opa-fdc}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{A_follower_error}\caption{$V_{in} - \Vout$}\label{fig:opa-ferr}\end{subfigure}
+  \caption{Op-amp A as a follower, DC sweep of the input from \SI{0}{\volt} to \SI{2.5}{\volt}, $C_c = \SI{20}{\pico\farad}$.}
+\end{figure}
+
+\paragraph{Small sine.} With a \SI{45}{\milli\volt}, \SI{10}{\kilo\hertz} sine on \SI{1.25}{\volt} (\cref{fig:opa-sine}), the output amplitude is \SI{44}{\milli\volt} and the differential input amplitude \SI{0.70}{\milli\volt}, a ratio of \SI{62.8}{\volt\per\volt}, close to $A_0$. Node 4 swings \SI{50.1}{\milli\volt}, 1.14 times the output, which matches $1/A_{SF} = 1.14$.
+
+\paragraph{Bandwidth.} With one dominant pole, feedback widens the bandwidth by the loop gain (derived from \cref{eq:follower}):
+\begin{equation}
+  f_{-3\mathrm{dB},cl} = (1 + A_0)\,f_{p1}
+  \label{eq:clbw}
+\end{equation}
+With $A_0 = \SI{65.5}{\volt\per\volt}$ and $f_{p1} = \SI{114.8}{\kilo\hertz}$ this gives \SI{7.63}{\mega\hertz}; simulation gives \SI{7.705}{\mega\hertz} (\cref{fig:opa-bw}).
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{A_cl_sine}\caption{\SI{45}{\milli\volt}, \SI{10}{\kilo\hertz} sine: output and inverting input}\label{fig:opa-sine}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{A_cl_bw}\caption{Closed-loop gain (dB) against frequency}\label{fig:opa-bw}\end{subfigure}
+  \caption{Op-amp A as a follower, $C_c = \SI{20}{\pico\farad}$.}
+\end{figure}
+
+\paragraph{Step response.} \Cref{fig:opa-step} shows a \SI{500}{\milli\volt} square wave at \SI{1}{\mega\hertz}. Without compensation the edges are fast and show no ringing, as the \SI{73.9}{\degree} phase margin predicts. With \SI{20}{\pico\farad} the edges slow down: by \cref{eq:SRA} node 4 slews at $I_7/(C_4 + C_c) = \SI{9.2}{\volt\per\micro\second}$, about \SI{54}{\nano\second} for \SI{0.5}{\volt}, followed by linear settling. The top of the step stays below \SI{1.75}{\volt}, the upper end of the follower range.
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{A_step_cc0}\caption{$C_c = 0$}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{A_step_cc20p}\caption{$C_c = \SI{20}{\pico\farad}$}\end{subfigure}
+  \caption{Op-amp A as a follower, \SI{500}{\milli\volt} square wave at \SI{1}{\mega\hertz}, from \SI{1.25}{\volt} to \SI{1.75}{\volt}.}
+  \label{fig:opa-step}
+\end{figure}
+
+\section{Common-mode rejection}\label{sec:opa-cm}
+
+The common-mode gain is \SI{-50.33}{\decibel} at low frequency (\cref{fig:opa-cm}), so the CMRR is $\SI{36.32}{\decibel} + \SI{50.33}{\decibel} = \SI{86.65}{\decibel}$. \Cref{eq:CMRR} gives \SI{85.2}{\decibel} with $g_{mb1} = 0$ and \SI{87.0}{\decibel} with the $g_{mb1} \approx 0.23\,g_{m1}$ fitted in \cref{sec:opa-gain}. The common-mode gain rolls off from \SI{116.85}{\kilo\hertz}, next to the differential pole of \SI{114.8}{\kilo\hertz}, because both signals pass through node 4 and its \SI{20}{\pico\farad}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.6\textwidth]{A_cm_gain}
+  \caption{Op-amp A, open-loop common-mode gain (dB), $C_c = \SI{20}{\pico\farad}$.}
+  \label{fig:opa-cm}
+\end{figure}
+
+\section{Summary}\label{sec:opa-summary}
+
+\begin{table}[ht]
+  \centering
+  \caption{Op-amp A summary. Simulation at nominal conditions, schematic level.}
+  \label{tab:opa-summary}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    Quantity & Hand & Simulation \\
+    \midrule
+    Open-loop gain, no load & \SI{37.2}{\decibel} ($g_{mb5} = 0$) & \SI{36.32}{\decibel} \\
+    Open-loop gain, $R_L = \SI{100}{\ohm}$ & \SI{33.7}{\decibel} & \SI{33.67}{\decibel} \\
+    Dominant pole, $C_c = \SI{20}{\pico\farad}$ & \SI{114.3}{\kilo\hertz} & \SI{114.8}{\kilo\hertz} \\
+    Unity-gain frequency, $C_c = \SI{20}{\pico\farad}$ & \SI{7.48}{\mega\hertz} & \SI{7.46}{\mega\hertz} \\
+    Phase margin, $C_c = 0$ / \SI{20}{\pico\farad} & & \SI{73.9}{\degree} / \SI{88.1}{\degree} \\
+    Follower bandwidth, $C_c = \SI{20}{\pico\farad}$ & \SI{7.63}{\mega\hertz} & \SI{7.705}{\mega\hertz} \\
+    Follower output resistance & \SI{0.534}{\ohm} & \SI{0.534}{\ohm} \\
+    CMRR & \SI{85.2}{\decibel} to \SI{87.0}{\decibel} & \SI{86.65}{\decibel} \\
+    Follower range & up to about \SI{1.73}{\volt} & about \SI{0.1}{\volt} to \SI{1.75}{\volt} \\
+    Load current, source / sink & sink limit $I_8$ & \SI{4.36}{\milli\ampere} / \SI{-1.01}{\milli\ampere} \\
+    Systematic input offset, $R_L$ connected & & \SI{62.5}{\micro\volt} \\
+    Slew rate at node 4, $C_c = \SI{20}{\pico\farad}$ & \SI{9.2}{\volt\per\micro\second} & \\
+    Supply current & & \SI{1.31}{\milli\ampere} (sum of branch currents) \\
+    \bottomrule
+  \end{tabular}
+\end{table}

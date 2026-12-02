@@ -1,0 +1,184 @@
+\chapter{Op-amp B: simulation results}\label{ch:opb}
+
+All numbers in this chapter come from schematic simulation at nominal conditions, with the follower input at \SI{1.25}{\volt} unless stated otherwise. Hand values use \cref{ch:theory,ch:opb-theory} with the simulated operating point of \cref{app:op}. The folder \texttt{Plots\_Opamp\_B} of the repository holds every plot of these simulations, one subfolder per test bench.
+
+\section{Sizing and operating point}\label{sec:opb-op}
+
+Op-amp B balances its mirror by the ratio rule of \cref{eq:zeroOffset}. M5 has ten times the $W/L$ of M4 (\SI{500}{\micro\meter} against \SI{50}{\micro\meter}, both at \SI{1}{\micro\meter}), and M8 carries five times the current of M7 because it has five times the unit cells, so $2I_8/I_7 = 10$ by construction. Simulation confirms the balance: $V_3 = \SI{1.626}{\volt}$ and $V_4 = \SI{1.623}{\volt}$, $V_{SG4} = \SI{874.4}{\milli\volt}$ and $V_{SG5} = \SI{877.3}{\milli\volt}$, and $2I_8/I_7 = 2 \times \SI{1.009}{\milli\ampere}/\SI{195.9}{\micro\ampere} = 10.3$. The input transistors carry \SI{97.97}{\micro\ampere} and \SI{97.98}{\micro\ampere}. All devices operate in saturation (\cref{app:op}).
+
+\section{Small-signal gains}\label{sec:opb-gain}
+
+\begin{table}[ht]
+  \centering
+  \caption{Op-amp B: hand analysis against schematic simulation, without compensation network effects at low frequency. Hand values with $g_{mb} = 0$.}
+  \label{tab:opb-gain}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    Quantity & Equation & Hand & Simulation \\
+    \midrule
+    $A_1 = v_4/v_{id}$ & \eqref{eq:A1} & \SI{204.4}{\volt\per\volt} (\SI{46.2}{\decibel}) & \SI{208.8}{\volt\per\volt} AC, \SI{203.3}{\volt\per\volt} DC slope \\
+    $v_3/v_{id}$ & \eqref{eq:v3} & \SI{0.487}{\volt\per\volt} & \SI{0.415}{\volt\per\volt} AC, \SI{0.497}{\volt\per\volt} DC slope \\
+    $v_2/v_{id}$ & \eqref{eq:v2} & \SI{0.213}{\volt\per\volt} & \SI{0.206}{\volt\per\volt} AC \\
+    $|A_2|$ & \eqref{eq:A2} & \SI{186.3}{\volt\per\volt} & \SI{124.7}{\volt\per\volt} ($A_0/A_1$) \\
+    $A_0$, no load & \eqref{eq:A0B} & \num{38100} (\SI{91.6}{\decibel}) & \num{26050} (\SI{88.32}{\decibel}) \\
+    $A_0$, $R_L = \SI{100}{\ohm}$ & \eqref{eq:A2} & \SI{139}{\volt\per\volt} (\SI{42.9}{\decibel}) & \SI{98.4}{\volt\per\volt} (\SI{39.86}{\decibel}) \\
+    $R_{out,cl}$, no load & \eqref{eq:A2}, \eqref{eq:follower} & \SI{1.05}{\ohm} & \SI{1.01}{\ohm} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The first stage matches: $A_1$ within \SI{2}{\percent}, the node-3 swing within \SI{2}{\percent} of the DC slope, and the node-2 swing within \SI{4}{\percent}. The AC value of the node-3 swing, \SI{0.415}{\volt\per\volt}, falls \SI{15}{\percent} below the hand value and \SI{17}{\percent} below the DC slope; the report does not explain that difference. The second stage does not match either. It simulates \SI{33}{\percent} below $g_{m5}(r_{ds5}\parallel r_{ds8})$ evaluated at the follower operating point, which costs \SI{3.3}{\decibel} of open-loop gain. With $R_L = \SI{100}{\ohm}$ the load sets the output resistance, yet the simulated gain stays at the same fraction of the hand value (0.71 against 0.67). The gap therefore sits in the transconductance of M5 in the open-loop test bench, and the output resistance does not explain it. Reading the operating point of M5 inside that bench will settle it; the report leaves it open until then.
+
+\section{Open-loop response without compensation}\label{sec:opb-uncomp}
+
+Without the Miller network (\cref{fig:opb-ac0}), the open-loop gain is \SI{88.32}{\decibel} with a first pole at \SI{75.65}{\kilo\hertz}, and unity gain falls at \SI{199.74}{\mega\hertz}. The phase read there is about \SI{54}{\degree}, which by \cref{eq:PM} would be a stable margin. Yet the follower, driven with a step, oscillates without settling (\cref{fig:opb-step0}). With $C_c = \SI{0.1}{\pico\farad}$ the open-loop bench reads only about \SI{10}{\degree} to \SI{15}{\degree} at \SI{187.68}{\mega\hertz} (\cref{fig:opb-ac01}), and the follower oscillates as well (\cref{fig:opb-step01}). Of these results, only the uncompensated AC margin disagrees with the rest. The report takes the transient as the evidence that op-amp B is unstable as a follower without compensation. A loop-gain simulation in the follower configuration, as recommended in \cite[slide~8]{saxena_stb}, would settle the disagreement.
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_ac_gain_cc0}\caption{Gain (dB)}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_ac_phase_cc0}\caption{Phase (degrees)}\end{subfigure}
+  \caption{Op-amp B, open-loop response without compensation.}
+  \label{fig:opb-ac0}
+\end{figure}
+
+\section{Compensation design}\label{sec:opb-comp}
+
+\paragraph{Nulling resistor.} By \cref{eq:znull}, $R_z = 1/g_{m5} = \SI{146.2}{\ohm}$ would move the right-half-plane zero to infinity. The design uses $R_z = \SI{157.3}{\ohm}$, \SI{8}{\percent} above that value, which places the zero in the left half plane near \SI{5.2}{\giga\hertz} (\cref{eq:znull} with $C_c = \SI{2.745}{\pico\farad}$). That lies two decades above the unity-gain frequency, where the zero has a negligible effect on stability.
+
+\paragraph{Capacitor.} \Cref{tab:opb-cc} sweeps $C_c$ with $R_z$ fixed, and \cref{fig:opb-ac} shows the four responses. From \SI{2}{\pico\farad} up, the unity-gain frequency follows $g_{m1}/(2\pi C_c)$ of \cref{eq:GB}: within \SI{2}{\percent} at \SI{20}{\pico\farad} and \SI{13}{\percent} at \SI{2.745}{\pico\farad}. At \SI{0.1}{\pico\farad} the formula does not apply, because the parasitic capacitances of node 4 exceed $C_c$. A capacitor of \SI{2.745}{\pico\farad} gives a phase margin of \SI{60.0}{\degree} (\cref{fig:opb-ac2745}), and the design uses that value.
+
+\begin{table}[ht]
+  \centering
+  \caption{Op-amp B without load: response against $C_c$, $R_z = \SI{157.3}{\ohm}$. Hand $GB$ from \cref{eq:GB}; hand $f_{p1} = GB/A_0$ with the simulated $A_0$.}
+  \label{tab:opb-cc}
+  \small
+  \begin{tabular}{rrrrrr}
+    \toprule
+    $C_c$ (\si{\pico\farad}) & $GB$ hand & $\fUGB$ sim & $f_{p1}$ hand & $f_{p1}$ sim & PM sim \\
+    \midrule
+    0.1 & & \SI{187.68}{\mega\hertz} & & \SI{36.12}{\kilo\hertz} & about \SI{10}{\degree} to \SI{15}{\degree} \\
+    2 & \SI{91.4}{\mega\hertz} & \SI{74.57}{\mega\hertz} & \SI{3.51}{\kilo\hertz} & \SI{3.31}{\kilo\hertz} & \SI{52.1}{\degree} \\
+    2.745 & \SI{66.6}{\mega\hertz} & \SI{58.14}{\mega\hertz} & \SI{2.56}{\kilo\hertz} & \SI{2.44}{\kilo\hertz} & \SI{60.0}{\degree} \\
+    20 & \SI{9.14}{\mega\hertz} & \SI{8.98}{\mega\hertz} & \SI{0.35}{\kilo\hertz} & \SI{0.348}{\kilo\hertz} & \SI{82.4}{\degree} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_ac_cc0p1}\caption{$C_c = \SI{0.1}{\pico\farad}$, PM about \SI{10}{\degree} to \SI{15}{\degree}}\label{fig:opb-ac01}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_ac_cc2p}\caption{$C_c = \SI{2}{\pico\farad}$, PM \SI{52.1}{\degree}}\label{fig:opb-ac2}\end{subfigure}
+
+  \medskip
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_ac_cc2p745}\caption{$C_c = \SI{2.745}{\pico\farad}$ (final), PM \SI{60.0}{\degree}}\label{fig:opb-ac2745}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_ac_cc20p}\caption{$C_c = \SI{20}{\pico\farad}$, PM \SI{82.4}{\degree}}\label{fig:opb-ac20}\end{subfigure}
+  \caption{Op-amp B without load, open-loop gain (dB, left axis) and phase (degrees, right axis) from \SI{10}{\hertz} to \SI{1}{\giga\hertz}, with $R_z = \SI{157.3}{\ohm}$ and each compensation capacitor of \cref{tab:opb-cc}. Phase margins from simulation. In (a) the simulator plots the phase \SI{360}{\degree} lower, starting at \SI{-180}{\degree}, so the margin is the reading at the unity-gain frequency plus \SI{360}{\degree}.}
+  \label{fig:opb-ac}
+\end{figure}
+
+\paragraph{Against the 60-degree rule.} \Cref{eq:PM60} asks for $C_c > 0.22\,C_L = \SI{0.44}{\pico\farad}$, which \SI{2.745}{\pico\farad} exceeds by a factor of six. The short form of \cref{eq:p2}, $g_{m5}/(2\pi C_L) = \SI{544}{\mega\hertz}$, sits 8.2 times above $GB/2\pi$, against the 2.2 the rule requires, so the rule predicts more than \SI{60}{\degree}. The simulation gives \SI{60.0}{\degree}. The short form ignores $C_I$, and M5 is wide; its gate capacitance at node 4 lowers $p_2$ through the full expression in \cref{eq:p2} and adds the pole $p_4 = -1/(R_z C_I)$ of \cref{eq:p4}. The \SI{13}{\percent} shortfall of $\fUGB$ against $g_{m1}/(2\pi C_c)$ points the same way.
+
+\section{Before and after compensation}\label{sec:opb-step}
+
+\Cref{fig:opb-step} shows the follower with a \SI{500}{\milli\volt} square wave at \SI{1}{\mega\hertz}. Without compensation and with \SI{0.1}{\pico\farad}, the output oscillates for the whole run. With \SI{2.745}{\pico\farad} the steps are clean, with an overshoot of about \SI{25}{\milli\volt} on the \SI{500}{\milli\volt} step, or \SI{5}{\percent}. By \cref{eq:overshoot} a \SI{5}{\percent} overshoot corresponds to about \SI{64}{\degree}, close to the \SI{60}{\degree} from the AC analysis. With \SI{20}{\pico\farad} the edges slow down and the overshoot disappears.
+
+The slew rate of \cref{eq:SRB} is $I_7/C_c = \SI{71.4}{\volt\per\micro\second}$ at \SI{2.745}{\pico\farad}, about \SI{7}{\nano\second} for \SI{0.5}{\volt}, too fast to resolve on the \SI{4}{\micro\second} time axis. On falling edges, \cref{eq:SRBneg} limits it to $I_8/(C_L + C_c) = \SI{213}{\volt\per\micro\second}$, so the internal limit dominates. At \SI{20}{\pico\farad} the slew rate drops to \SI{9.8}{\volt\per\micro\second}, about \SI{51}{\nano\second} for \SI{0.5}{\volt}, which together with the linear settling matches the rounded edges in \cref{fig:opb-step}.
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_step_cc0}\caption{No compensation}\label{fig:opb-step0}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_step_cc0p1}\caption{$C_c = \SI{0.1}{\pico\farad}$}\label{fig:opb-step01}\end{subfigure}
+
+  \medskip
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_step_cc2p745}\caption{$C_c = \SI{2.745}{\pico\farad}$ (final)}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_step_cc20p}\caption{$C_c = \SI{20}{\pico\farad}$}\end{subfigure}
+  \caption{Op-amp B as a follower, \SI{500}{\milli\volt} square wave at \SI{1}{\mega\hertz}, from \SI{1.25}{\volt} to \SI{1.75}{\volt}.}
+  \label{fig:opb-step}
+\end{figure}
+
+\section{Large-signal behaviour in open loop}\label{sec:opb-large}
+
+As a comparator (\cref{fig:opb-dc}), the output swings from about \SI{2.45}{\volt} down to near \SI{0}{\volt}. With $R_L = \SI{100}{\ohm}$ returned to \SI{1.25}{\volt} (\cref{fig:opb-il}), the load current reaches \SI{7.49}{\milli\ampere} when M5 sources it and \SI{-1.01}{\milli\ampere} when M8 sinks it, again the class-A limit $I_8$ \cite[p.~050-3]{allen_l050}.
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_dc_transfer}\caption{Output (dark blue) against $V_{in.n}$}\label{fig:opb-dc}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_load_current}\caption{Load current, $R_L = \SI{100}{\ohm}$}\label{fig:opb-il}\end{subfigure}
+  \caption{Op-amp B, open-loop DC sweep of the inverting input, $V_{in.p} = \SI{1.25}{\volt}$.}
+\end{figure}
+
+\section{Follower}\label{sec:opb-follower}
+
+\paragraph{Range.} Without a load the follower tracks from near \SI{0}{\volt} up to about \SI{2.3}{\volt} (\cref{fig:opb-fdc}). The upper end matches \cref{eq:icmr}, which gives \SI{2.32}{\volt} at this operating point (hand). From about \SI{0.7}{\volt} to \SI{1.7}{\volt}, $V_{in} - \Vout$ stays near \SI{0.7}{\milli\volt}, the systematic input offset; the finite gain adds only $V_{in}/A_0 \approx \SI{48}{\micro\volt}$. The open-loop sweep with $R_L$ agrees: its \SI{51}{\milli\volt} output error over the loaded slope of \SI{68.17}{\volt\per\volt} gives \SI{0.75}{\milli\volt}. That slope comes from the DC sweep near $\Vout = \SI{1.2}{\volt}$, where the output sinks about \SI{0.5}{\milli\ampere} through $R_L$; the AC gain of \SI{98.4}{\volt\per\volt} in \cref{tab:opb-gain} belongs to the balance point near \SI{1.25}{\volt}, so the two loaded gains differ.
+
+With $R_L = \SI{100}{\ohm}$ returned to \SI{1.25}{\volt} (\cref{fig:opb-fdcrl}), the range shrinks to \SI{1.13}{\volt} to \SI{1.69}{\volt}. Below \SI{1.25}{\volt} the output must sink the load current, and M8 sinks at most $I_8$, so the output cannot go below $\SI{1.25}{\volt} - I_8 R_L = \SI{1.15}{\volt}$.
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_follower_dc}\caption{No load}\label{fig:opb-fdc}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_follower_dc_rl}\caption{$R_L = \SI{100}{\ohm}$ to \SI{1.25}{\volt}}\label{fig:opb-fdcrl}\end{subfigure}
+  \caption{Op-amp B as a follower, input swept from \SI{0}{\volt} to \SI{2.5}{\volt}, final compensation.}
+\end{figure}
+
+\paragraph{Small sine.} With \SI{45}{\milli\volt} at \SI{10}{\kilo\hertz} (\cref{fig:opb-sine}), the output amplitude is \SI{44.55}{\milli\volt}. Node 4 swings only \SI{0.33}{\milli\volt}, close to $v_{out}/|A_2| = \SI{0.36}{\milli\volt}$ with the simulated second-stage gain; the second stage supplies most of the gain.
+
+\paragraph{Bandwidth and output resistance.} The closed-loop gain stays flat to \SI{96.46}{\mega\hertz} at \SI{-3}{\decibel} (\cref{fig:opb-bw}). That lies above the \SI{58.14}{\mega\hertz} unity-gain frequency: at \SI{60}{\degree} phase margin the closed-loop response peaks a little before it falls, as the plot shows. The closed-loop output resistance is \SI{1.01}{\ohm}, against $R_{out}/(1 + A_0) = \SI{27.25}{\kilo\ohm}/\num{26051} = \SI{1.05}{\ohm}$ from \cref{eq:A2,eq:follower}.
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_cl_sine}\caption{\SI{45}{\milli\volt}, \SI{10}{\kilo\hertz} sine: output and inverting input}\label{fig:opb-sine}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_cl_bw}\caption{Closed-loop gain (dB) against frequency}\label{fig:opb-bw}\end{subfigure}
+  \caption{Op-amp B as a follower, final compensation.}
+\end{figure}
+
+\section{Common-mode rejection}\label{sec:opb-cm}
+
+The open-loop common-mode gain is \SI{+16.23}{\decibel} at low frequency (\cref{fig:opb-cm}), so the CMRR is $\SI{88.32}{\decibel} - \SI{16.23}{\decibel} = \SI{72.1}{\decibel}$. The positive value in decibels comes from the two stages: the first stage passes a small common-mode signal to node 4, and the second stage multiplies it by more than 100. The full nodal solution of \cref{sec:input} gives \SI{-0.0117}{\volt\per\volt} at node 4, and times the simulated $|A_2|$ of \SI{124.7}{\volt\per\volt} this is about \SI{+3}{\decibel}. With $R_L = \SI{100}{\ohm}$ the common-mode gain falls to \SI{-32.59}{\decibel} and the differential gain to \SI{39.86}{\decibel}, again a CMRR of \SI{72.5}{\decibel}.
+
+\Cref{eq:CMRR} predicts \SI{84.0}{\decibel}, \SI{12}{\decibel} more than the simulation. This gap, like the second-stage gain in \cref{sec:opb-gain}, comes from the open-loop test benches and stays open in this report. \Cite[p.~240-9]{allen_l240} recommends simulating CMRR with common-mode sources in series with both inputs of a follower instead of in open loop. That test comes next.
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_cm_gain}\caption{No load}\label{fig:opb-cm}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{B_cm_gain_rl}\caption{$R_L = \SI{100}{\ohm}$}\end{subfigure}
+  \caption{Op-amp B, open-loop common-mode gain (dB), final compensation.}
+\end{figure}
+
+\section{Summary}\label{sec:opb-summary}
+
+\begin{table}[ht]
+  \centering
+  \caption{Op-amp B summary. Simulation at nominal conditions, schematic level, $R_z = \SI{157.3}{\ohm}$, $C_c = \SI{2.745}{\pico\farad}$ unless stated.}
+  \label{tab:opb-summary}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    Quantity & Hand & Simulation \\
+    \midrule
+    Open-loop gain, no load & \SI{91.6}{\decibel} & \SI{88.32}{\decibel} \\
+    Open-loop gain, $R_L = \SI{100}{\ohm}$ & \SI{42.9}{\decibel} & \SI{39.86}{\decibel} \\
+    Dominant pole & \SI{2.56}{\kilo\hertz} & \SI{2.44}{\kilo\hertz} \\
+    Unity-gain frequency & \SI{66.6}{\mega\hertz} & \SI{58.14}{\mega\hertz} \\
+    Phase margin & & \SI{60.0}{\degree} (about \SI{64}{\degree} from overshoot) \\
+    Follower bandwidth & & \SI{96.46}{\mega\hertz} \\
+    Follower output resistance & \SI{1.05}{\ohm} & \SI{1.01}{\ohm} \\
+    CMRR & \SI{84.0}{\decibel} & \SI{72.1}{\decibel} \\
+    Follower range, no load & up to \SI{2.32}{\volt} & near \SI{0}{\volt} to about \SI{2.3}{\volt} \\
+    Follower range, $R_L = \SI{100}{\ohm}$ & from \SI{1.15}{\volt} & \SI{1.13}{\volt} to \SI{1.69}{\volt} \\
+    Load current, source / sink & sink limit $I_8$ & \SI{7.49}{\milli\ampere} / \SI{-1.01}{\milli\ampere} \\
+    Systematic input offset & & about \SI{0.7}{\milli\volt} \\
+    Slew rate & \SI{71.4}{\volt\per\micro\second} & \\
+    Supply current & & \SI{1.31}{\milli\ampere} (sum of branch currents) \\
+    \bottomrule
+  \end{tabular}
+\end{table}

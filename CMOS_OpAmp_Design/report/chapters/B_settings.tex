@@ -1,0 +1,22 @@
+\chapter{Simulation settings}\label{app:settings}
+
+\begin{table}[H]
+  \centering
+  \caption{Analyses used in this report (Spectre through ADE, nominal device models).}
+  \label{tab:settings}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    Analysis & Settings \\
+    \midrule
+    DC operating point & Follower, $V_{in} = \SI{1.25}{\volt}$ \\
+    DC sweep, full & \SI{0}{\volt} to \SI{2.5}{\volt}, step \SI{1}{\milli\volt} \\
+    DC sweep, fine & \SI{1.24}{\volt} to \SI{1.26}{\volt}, step \SI{0.01}{\milli\volt} \\
+    AC, differential & \SI{10}{\hertz} to \SI{1}{\giga\hertz}, logarithmic, 21 points per decade \\
+    AC, common mode & \SI{10}{\hertz} to \SI{1}{\giga\hertz}, logarithmic, 20 points per decade \\
+    Transient, sine & \SI{45}{\milli\volt} at \SI{10}{\kilo\hertz} on \SI{1.25}{\volt} \\
+    Transient, pulse & \SI{1.25}{\volt} to \SI{1.75}{\volt}, \SI{1}{\mega\hertz}, \SI{4}{\micro\second} window \\
+    Load & $C_L = \SI{2}{\pico\farad}$ in every test; $R_L = \SI{100}{\ohm}$ to \SI{1.25}{\volt} where stated \\
+    \bottomrule
+  \end{tabular}
+\end{table}

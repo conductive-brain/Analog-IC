@@ -1,0 +1,21 @@
+\chapter{Introduction}\label{ch:intro}
+
+\section{Goal and scope}
+
+The operational amplifier in this report has one input stage and two alternative output stages, designed with the \SI{2.5}{\volt} devices of a TSMC \SI{65}{\nano\meter} process. Op-amp A follows the input stage with an NMOS source follower. Op-amp B follows it with a PMOS common-source stage and Miller compensation. Both drive a \SI{2}{\pico\farad} load, and most tests use them as unity-gain followers.
+
+Part~1 covers circuit design, hand analysis and schematic simulation in Cadence Spectre. Each main quantity appears twice: once from the formulas of \cref{ch:theory,ch:opa-theory,ch:opb-theory} evaluated at the simulated operating point, and once from simulation. Part~2 covers the layouts, physical verification and post-layout simulation.
+
+\section{Given and designed}
+
+A course assignment fixed the starting point: the topology of both op-amps, a \SI{2.5}{\volt} supply, a \SI{100}{\micro\ampere} reference current, branch currents of \SI{200}{\micro\ampere} for the input stage and \SI{1}{\milli\ampere} for the output stage, the \SI{2}{\pico\farad} load, the starting sizes of M1, M3 and M6, and the types of test bench. The design work covers the sizing of every transistor from unit cells, the choice of mirror and output-device sizes that balance the current mirror, the compensation of both op-amps, the hand analysis, and its comparison with simulation.
+
+\section{Technology and tools}
+
+The design uses the thick-oxide devices \texttt{nch\_25\_mac} and \texttt{pch\_25\_mac}, drawn in the Cadence Virtuoso schematic editor and simulated with Spectre through ADE. A SymPy script in \texttt{scripts/} checks the small-signal derivations of \cref{ch:theory}. The report shows simulated operating points and waveforms only, no process data.
+
+\section{Structure of this report}
+
+The report has four parts. Part~I covers what both op-amps share: \cref{ch:common} describes the common circuit and lists all device sizes, and \cref{ch:theory} gives the theory of the bias network, the input stage, the follower and the phase margin. Parts~II and~III treat each op-amp on its own. \Cref{ch:opa-theory} gives the theory of the source-follower output and its compensation, and \cref{ch:opa} compares it with the simulations of op-amp A. \Cref{ch:opb-theory,ch:opb} do the same for the common-source output and the Miller compensation of op-amp B. Part~IV (\cref{ch:concl}) compares the two op-amps, explains each difference from the theory and the operating points, and lists the limits of this work. The appendices describe the test benches, the simulation settings and the full operating points.
+
+The folders \texttt{Plots\_Opamp\_A} and \texttt{Plots\_Opamp\_B} of the repository hold every schematic plot of the simulations, while the report shows a selection.

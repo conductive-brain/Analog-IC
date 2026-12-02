@@ -1,0 +1,83 @@
+% Op-amp A at transistor level (circuitikz). Sizes: total W/L in micrometres.
+\begin{circuitikz}[font=\small]
+\ctikzset{tripoles/mos style/arrows, tripoles/pmos style/nocircle}
+\def\yDD{9.2} \def\ySS{0}
+% mirror load M3, M4 (bulk at source = VDD)
+\draw (3,8.6) node[pmos,xscale=-1,anchor=S](M3){};
+\draw (6,8.6) node[pmos,anchor=S](M4){};
+\draw (M3.S) -- (3,\yDD);
+\draw (M4.S) -- (6,\yDD);
+\draw (M3.G) -- (M4.G);
+\coordinate (n3) at ($(M3.D)+(0,-0.35)$);
+\draw (M3.D) -- (n3) -- (4.0,0|-n3) -- (4.0,0|-M3.G);
+\fill (4.0,0|-M3.G) circle(1.5pt);
+% input pair M1, M2 (bulk at VSS)
+\draw (3,5.6) node[nmos,bulk,anchor=D](M1){};
+\draw (6,5.6) node[nmos,bulk,xscale=-1,anchor=D](M2){};
+\draw (M3.D) -- (M1.D);
+\draw (M4.D) -- (M2.D);
+\fill (n3) circle(1.5pt);
+\draw (M1.bulk) -- ++(0.35,0) node[right,font=\footnotesize]{$V_{\mathrm{SS}}$};
+\draw (M2.bulk) -- ++(-0.35,0) node[left,font=\footnotesize]{$V_{\mathrm{SS}}$};
+\draw (M1.G) -- ++(-0.7,0) node[ocirc]{} node[above]{$V_{in.p}$};
+\draw (M2.G) -- ++(0.3,0) node[ocirc]{} node[above]{$V_{in.n}$};
+% node 2 and tail source M7
+\coordinate (n2) at (4.5,3.55);
+\draw (M1.S) |- (n2) -| (M2.S);
+\fill (n2) circle(1.5pt);
+\draw (4.5,2.9) node[nmos,anchor=D](M7){};
+\draw (n2) -- (M7.D);
+\draw (M7.S) -- (4.5,\ySS);
+% reference current and bias diode M6
+\draw (0.8,2.9) node[nmos,xscale=-1,anchor=D](M6){};
+\draw (0.8,\yDD) to[I, l_=$I_B$] (0.8,4.4) -- (M6.D);
+\coordinate (n6) at ($(M6.D)+(0,0.3)$);
+\fill (n6) circle(1.5pt);
+\draw (n6) -- (1.85,0|-n6) -- (1.85,0|-M6.G);
+\draw (M6.G) -- (M7.G);
+\fill (1.85,0|-M6.G) circle(1.5pt);
+\draw (M6.S) -- (0.8,\ySS);
+% bias line to M8, crossing the source wire of M7
+\coordinate (b1) at (3.3,0|-M7.G);
+\fill (b1) circle(1.5pt);
+\draw (b1) -- (3.3,0.6) -- (4.5,0.6) node[jump crossing](jx){};
+\draw (jx.east) -- (8.4,0.6) -- (8.4,0|-M7.G);
+% node 4 and source follower M5 (bulk at VSS)
+\coordinate (n4) at (6,6.5);
+\fill (n4) circle(1.5pt);
+\draw (9.5,6.5) node[nmos,bulk,anchor=bulk](M5){};
+\draw (n4) -- (M5.G);
+\draw (M5.D) -- (9.5,\yDD);
+\draw (M5.bulk) -- ++(0.35,0) node[right,font=\footnotesize]{$V_{\mathrm{SS}}$};
+% output current source M8
+\draw (9.5,2.9) node[nmos,anchor=D](M8){};
+\draw (8.4,0|-M8.G) -- (M8.G);
+\draw (M8.S) -- (9.5,\ySS);
+\coordinate (no) at (9.5,4.25);
+\draw (M5.S) -- (M8.D);
+\fill (no) circle(1.5pt);
+\draw (no) -- (11,4.25) node[ocirc]{} node[right]{$V_{\mathrm{out}}$};
+% compensation capacitor, node 4 to ground
+\coordinate (nc) at (8.2,6.5);
+\fill (nc) circle(1.5pt);
+\draw (nc) to[C, l_=$C_c$] ++(0,-1.4) node[ground]{};
+% rails
+\draw (0.8,\yDD) -- (9.5,\yDD);
+\draw (0.8,\ySS) -- (9.5,\ySS);
+\fill (3,\yDD) circle(1.5pt) (6,\yDD) circle(1.5pt) (4.5,\ySS) circle(1.5pt);
+\node[above] at (5.25,\yDD) {$V_{\mathrm{DD}}$};
+\node[below] at (5.25,\ySS) {$V_{\mathrm{SS}}$};
+% node numbers
+\node[left]  at (3,6.25) {3};
+\node[right] at (6,6.2) {4};
+\node[above] at (5.25,3.55) {2};
+% device labels
+\node[left, align=right, font=\footnotesize]  at (2.9,7.85) {M3\\900/0.56};
+\node[right, align=left, font=\footnotesize]  at (6.1,7.85) {M4\\900/0.56};
+\node[below left, align=right, font=\footnotesize] at (2.3,4.75) {M1\\100/2};
+\node[below right, align=left, font=\footnotesize] at (6.7,4.75) {M2\\100/2};
+\node[right, align=left, font=\footnotesize]  at (4.6,2.1) {M7\\50/2};
+\node[left, align=right, font=\footnotesize]  at (0.7,2.1) {M6\\25/2};
+\node[right, align=left, font=\footnotesize]  at (9.6,7.65) {M5\\800/0.28};
+\node[right, align=left, font=\footnotesize]  at (9.6,2.1) {M8\\250/2};
+\end{circuitikz}

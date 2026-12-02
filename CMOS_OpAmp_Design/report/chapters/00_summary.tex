@@ -1,0 +1,27 @@
+\chapter*{Summary}
+\addcontentsline{toc}{chapter}{Summary}
+
+One CMOS op-amp input stage drives two alternative output stages, both built from the \SI{2.5}{\volt} devices of a TSMC \SI{65}{\nano\meter} process. Op-amp A ends in an NMOS source follower; op-amp B ends in a PMOS common-source stage with Miller compensation and a nulling resistor. Both run from \SI{2.5}{\volt}, draw about \SI{1.31}{\milli\ampere}, and drive \SI{2}{\pico\farad}.
+
+Each hand-analysis result either cites the literature or comes with its own derivation, checked in SymPy. Against the schematic simulations in Cadence Spectre, the hand analysis predicts the first-stage gain of both op-amps within about \SI{2}{\percent}, and the swing of the mirror node and the dominant pole of op-amp A within \SI{1}{\percent}. Op-amp A is stable as a follower without compensation; op-amp B needs \SI{2.745}{\pico\farad} and \SI{157.3}{\ohm} for a \SI{60}{\degree} phase margin. The report also lists the results that do not match yet and the simulations that should resolve them.
+
+\begin{table}[ht]
+  \centering
+  \caption{Main results, schematic simulation at nominal conditions.}
+  \label{tab:key}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    & Op-amp A & Op-amp B \\
+    \midrule
+    Open-loop gain & \SI{36.32}{\decibel} & \SI{88.32}{\decibel} \\
+    Compensation & \SI{20}{\pico\farad} to ground & \SI{2.745}{\pico\farad}, \SI{157.3}{\ohm} \\
+    Unity-gain frequency & \SI{7.46}{\mega\hertz} & \SI{58.14}{\mega\hertz} \\
+    Phase margin & \SI{88.1}{\degree} & \SI{60.0}{\degree} \\
+    Follower bandwidth & \SI{7.705}{\mega\hertz} & \SI{96.46}{\mega\hertz} \\
+    Follower output resistance & \SI{0.534}{\ohm} & \SI{1.01}{\ohm} \\
+    CMRR & \SI{86.65}{\decibel} & \SI{72.1}{\decibel} \\
+    Follower range, no load & \SI{0.1}{\volt} to \SI{1.75}{\volt} & \SI{0}{\volt} to \SI{2.3}{\volt} \\
+    \bottomrule
+  \end{tabular}
+\end{table}

@@ -1,0 +1,53 @@
+\documentclass[11pt,a4paper]{report}
+\input{preamble}
+
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{40mm}
+  {\LARGE\bfseries CMOS Operational Amplifier with\\[2mm] Two Output-Stage Options\par}
+  \vspace{8mm}
+  {\Large Design and Schematic Verification in TSMC 65\,nm\par}
+  \vspace{20mm}
+  {\large Source follower versus Miller-compensated common source\par}
+  \vspace{6mm}
+  {\normalsize Part 1 of 2. Part 2 covers the layouts and post-layout verification.\par}
+  \vfill
+  {\normalsize Draft, December 2026\par}
+\end{titlepage}
+
+\input{chapters/00_summary}
+
+\tableofcontents
+
+\part{Common design}
+\input{chapters/01_introduction}
+\input{chapters/02_common_design}
+\input{chapters/03_theory}
+
+\part{Op-amp A: gain stage and source follower}
+\input{chapters/04_opamp_a_theory}
+\input{chapters/05_opamp_a_results}
+
+\part{Op-amp B: two stages with Miller compensation}
+\input{chapters/06_opamp_b_theory}
+\input{chapters/07_opamp_b_results}
+
+\part{Comparison}
+\input{chapters/08_comparison}
+
+\appendix
+\crefalias{chapter}{appendix}
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{part}{Appendices}
+\part*{Appendices}
+\input{chapters/A_testbenches}
+\input{chapters/B_settings}
+\input{chapters/C_operating_points}
+
+\printbibliography[heading=bibintoc]
+
+\end{document}
