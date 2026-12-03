@@ -1,0 +1,144 @@
+\chapter{Reference shaper}\label{ch:ref}
+
+This chapter measures the reference shaper in the bench of \cref{app:tb}. Its results are the targets of the redesign: the same small-signal pulse and less noise.
+
+\section{Operating point}\label{sec:op-ref}
+
+\Cref{tab:op-ref-sum} summarizes the DC operating point at Typical; \cref{app:op} lists every device. All four OTAs carry \SI{14.37}{\micro\ampere} within \SI{0.1}{\percent}, and their pair $g_m$ of \SIrange{47.07}{47.21}{\micro\siemens} matches the design value of \SI{47.18}{\micro\siemens}. With the mirror losses of \cref{eq:gm} the OTA transconductance is \SI{46.83}{\micro\siemens} (hand).
+
+\begin{table}[ht]
+  \centering
+  \caption{Reference shaper, operating point at Typical (sim; $G_m$ and power hand).}
+  \label{tab:op-ref-sum}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    Quantity & Value \\
+    \midrule
+    Tail current $I_b$, each OTA & \SI{14.37}{\micro\ampere} \\
+    Pair $g_{m1}$ & \SIrange{47.07}{47.21}{\micro\siemens} \\
+    $g_{mp}/g_{m1}$, $g_{mn}/g_{m1}$ & 0.634, 0.624 \\
+    Thermal bracket of \cref{eq:ew} & 2.89 \\
+    OTA $G_m$ (\cref{eq:gm}), $A_0$ (\cref{eq:rout}) & \SI{46.83}{\micro\siemens}, 320 (\SI{50}{\decibel}) \\
+    Tail transistors in the bias block & triode, $V_{DS} = \SI{0.332}{\volt}$, $g_{ds} = \SI{23.4}{\micro\siemens}$ \\
+    Output baseline & \SI{-1.48}{\milli\volt} \\
+    Power (\cref{eq:power}) & $\SI{2.5}{\volt} \times (4 \times \SI{28.78}{\micro\ampere} + \SI{17.5}{\micro\ampere}) = \SI{332}{\micro\watt}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Two features of this operating point set the goals of the redesign.
+\begin{itemize}
+  \item \textbf{Triode tails.} The four tail transistors run in the triode region. Their output conductance of \SI{23.4}{\micro\siemens} is 84 times that of the diode, so each tail acts more like a resistor than a current source. That is why the OTAs get \SI{14.37}{\micro\ampere} from a \SI{17.5}{\micro\ampere} reference through equal devices. $I_b$ follows the tail-node voltage by \SI{1.6}{\percent} per \SI{10}{\milli\volt} (hand), and the tail node moves with the input common mode during a pulse and with the supply in the corners.
+  \item \textbf{Noisy copying transistors.} The mirrors run at $g_m/I_D$ near that of the pair: $g_{mp}/g_{m1} = 0.634$ and $g_{mn}/g_{m1} = 0.624$. By \cref{eq:ew} the six copying transistors raise the thermal noise power of each OTA by a factor of 2.89 over the pair alone.
+\end{itemize}
+The baseline of \SI{-1.48}{\milli\volt} is the systematic offset of OTA1 and OTA2 (\cref{eq:base}): the mirror outputs sit at other drain voltages than their diodes (M6 at \SI{1.482}{\volt} against M4 at \SI{1.061}{\volt}, M3 at \SI{1.249}{\volt} against M2 at \SI{1.018}{\volt}), so each mirror copies with a small error.
+
+\section{Response at Typical}\label{sec:ref-typ}
+
+\Cref{fig:ref-typ} shows the full-scale pulse and \cref{tab:ref-sweep} the step sweep with tight simulator tolerances (\cref{app:settings}). At 10\,\% of full scale the shaper matches the ideal filter of \cref{sec:step}: gain \num{0.4695} against \num{0.4699}, FWHM \SI{2.161}{\micro\second} against \SI{2.165}{\micro\second}, peak time \SI{1.841}{\micro\second} against \SI{1.820}{\micro\second} (sim against hand). At full scale the pulse comes \SI{7.8}{\percent} later, is \SI{7.0}{\percent} wider and has \SI{1.75}{\percent} less gain than at 10\,\%. During the full-scale pulse the tail node of OTA2 falls \SI{58}{\milli\volt} deeper than at 10\,\% (\SI{-926}{\milli\volt} to \SI{-984}{\milli\volt}); with the triode tails this cuts $I_b$, and with it $G_m$, while the pulse lasts. Pair compression alone explains about \SI{0.25}{\percent} of the gain loss (hand, square-law pair model).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{ref_vout_typical}
+  \caption{Reference shaper, $\Vout$ for the full-scale step at \SI{10}{\micro\second}, Typical (sim).}
+  \label{fig:ref-typ}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \caption{Reference shaper, step sweep at Typical, tight tolerances (sim). The 1\,\% step carries a common error of a few \si{\micro\volt} in both benches (\cref{sec:lim}); the 10\,\% step is the small-signal reference.}
+  \label{tab:ref-sweep}
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    Step & Gain & Peak time & FWHM & Gain against 10\,\% \\
+    \midrule
+    1\,\% & \num{0.4712} & \SI{1.891}{\micro\second} & \SI{2.159}{\micro\second} & \SI{+0.36}{\percent} \\
+    10\,\% & \num{0.4695} & \SI{1.841}{\micro\second} & \SI{2.161}{\micro\second} & 0 \\
+    100\,\% & \num{0.4613} & \SI{1.984}{\micro\second} & \SI{2.313}{\micro\second} & \SI{-1.75}{\percent} \\
+    Ideal filter (hand) & \num{0.4699} & \SI{1.820}{\micro\second} & \SI{2.165}{\micro\second} & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{ref_step_sweep}
+  \caption{Reference shaper, step sweep at Typical: \SI{-2.708}{\milli\volt}, \SI{-27.08}{\milli\volt} and \SI{-270.8}{\milli\volt} steps (sim).}
+  \label{fig:ref-sweep}
+\end{figure}
+
+\section{Corners}\label{sec:ref-corners}
+
+\Cref{tab:ref-corners} gives the full-scale response and the noise in the nine corners, and \cref{fig:ref-corners} the pulses. The amplitude stays within \SIrange{123.3}{126.2}{\milli\volt}, because the gain depends on capacitor and $G_m$ ratios only. The time scale does not: the peak time spreads from \SI{1.444}{\micro\second} to \SI{2.969}{\micro\second}, a factor of 2.06. Every $G_m$ follows the mobility and threshold of its input pair; the triode tails add a supply term on top, because $I_b$ follows $\VSS$. At SS and \SI{-40}{\celsius}, the supply alone moves the peak time from \SI{1.695}{\micro\second} (VDDA 1.05) to \SI{2.010}{\micro\second} (VDDA 0.95).
+
+\begin{table}[ht]
+  \centering
+  \caption{Reference shaper, full-scale step in nine corners: response and output noise, \SI{10}{\hertz} to \SI{10}{\giga\hertz} (sim); ENC on the bench scale (\cref{eq:enc}, hand from the sim values).}
+  \label{tab:ref-corners}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Corner & $A$ (\si{\milli\volt}) & $t_p$ (\si{\micro\second}) & FWHM (\si{\micro\second}) & $v_n$ (\si{\micro\volt}) & below / above \SI{1}{\kilo\hertz} (\si{\micro\volt}) & ENC (e$^-$) \\
+    \midrule
+    Typical & 125.2 & 1.979 & 2.317 & 78.45 & 35.86 / 69.78 & 212.9 \\
+    SS 0.95 $-40$ & 123.3 & 2.010 & 2.273 & 70.34 & 32.87 / 62.19 & 193.9 \\
+    SS 0.95 125 & 125.1 & 2.969 & 3.556 & 92.30 & 42.17 / 82.10 & 250.7 \\
+    SS 1.05 $-40$ & 124.8 & 1.695 & 1.955 & 71.40 & 33.93 / 62.83 & 194.4 \\
+    SS 1.05 125 & 125.7 & 2.663 & 3.189 & 93.76 & 43.75 / 82.93 & 253.5 \\
+    FF 0.95 $-40$ & 124.7 & 1.517 & 1.739 & 66.69 & 29.76 / 59.69 & 181.8 \\
+    FF 0.95 125 & 125.7 & 2.350 & 2.786 & 88.34 & 38.79 / 79.37 & 238.8 \\
+    FF 1.05 $-40$ & 125.8 & 1.444 & 1.612 & 67.09 & 30.19 / 59.91 & 181.2 \\
+    FF 1.05 125 & 126.2 & 2.169 & 2.581 & 89.23 & 39.80 / 79.86 & 240.3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{ref_vout_corners}
+  \caption{Reference shaper, $\Vout$ for the full-scale step in the nine corners (sim).}
+  \label{fig:ref-corners}
+\end{figure}
+
+\section{Noise}\label{sec:ref-noise}
+
+The output noise ranges from \SI{66.69}{\micro\volt} (FF 0.95 $-40$) to \SI{93.76}{\micro\volt} (SS 1.05 125), \ele{181.2} to \ele{253.5} on the bench scale. \Cref{fig:ref-noise} shows the output noise density; the flicker noise below \SI{1}{\kilo\hertz} holds \SIrange{20}{22}{\percent} of the noise power.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{ref_noise_corners}
+  \caption{Reference shaper, output noise density in the nine corners (sim).}
+  \label{fig:ref-noise}
+\end{figure}
+
+The noise summary of Spectre splits the output noise by device. \Cref{tab:ref-split} groups the largest contributions; the 20 largest devices carry \SIrange{62}{65}{\percent} of the noise power.
+
+\begin{table}[ht]
+  \centering
+  \caption{Reference shaper, largest noise contributions as a share of the output noise power, \SI{10}{\hertz} to \SI{10}{\giga\hertz} (sim, noise summary).}
+  \label{tab:ref-split}
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    Group & SS 1.05 125 & SS 0.95 $-40$ & FF 1.05 125 & FF 0.95 $-40$ \\
+    \midrule
+    OTA4 thermal, four PMOS & 15.8\,\% & 14.2\,\% & 16.5\,\% & 15.0\,\% \\
+    OTA4 thermal, input pair & 10.0\,\% & 9.7\,\% & 10.9\,\% & 10.6\,\% \\
+    OTA4 thermal, NMOS mirror & 6.0\,\% & 6.1\,\% & 6.5\,\% & 6.6\,\% \\
+    OTA2 flicker, input pair & 6.5\,\% & 8.0\,\% & 6.0\,\% & 7.5\,\% \\
+    OTA2 flicker, mirrors & 9.0\,\% & 9.3\,\% & 8.3\,\% & 8.6\,\% \\
+    OTA1 flicker, input pair & 6.0\,\% & 7.4\,\% & 5.5\,\% & 6.9\,\% \\
+    OTA1 flicker, mirrors & 4.3\,\% & 5.1\,\% & 4.0\,\% & 4.6\,\% \\
+    OTA3 thermal, input pair & 4.6\,\% & 4.4\,\% & 5.0\,\% & 4.8\,\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The split confirms \cref{sec:noise}. In OTA4 the six copying transistors carry 2.2 times the thermal noise power of the input pair (21.8\,\% against 10.0\,\% at SS 1.05 125). In OTA1 and OTA2 the flicker noise of the mirrors exceeds that of the pair. The input pairs themselves are fixed: their thermal noise follows $1/g_{m1}$, and the rules fix $g_{m1}$ through $G_m$. The redesign therefore has two levers:
+\begin{enumerate}
+  \item lower the $g_m$ of the copying transistors in every OTA, above all in OTA4 and OTA3;
+  \item lower the flicker noise of OTA1 and OTA2: larger input-pair gate area and mirrors with less flicker referred to the input.
+\end{enumerate}
+It also has to saturate the tail transistors, to remove the large-signal and supply effects of the triode tails.

@@ -1,0 +1,36 @@
+\chapter{Introduction}\label{ch:intro}
+
+\section{Goal and scope}
+
+A pulse shaper turns the step from a charge-sensitive amplifier (CSA) into a short pulse whose height measures the charge. This report starts from an OTA-C shaper of the CR-(RC)$^3$ type, an earlier design by the author, called the reference shaper below. Its noise sets most of the noise of the readout channel. The goal is a shaper with the same filter and less noise in every process, supply and temperature corner, at no more power.
+
+Part~1 covers the hand analysis and the schematic simulations in Cadence Spectre. Each main quantity appears twice where possible: once from the formulas of \cref{ch:theory} evaluated at the simulated operating point, and once from simulation. Part~2 covers the layout, physical verification and post-layout simulation.
+
+\section{Application}\label{sec:application}
+
+The shaper belongs to a readout channel for fully depleted silicon detectors: a PIN diode or a strip with \SI{2}{\pico\farad} of capacitance and \SI{10}{\pico\ampere} of leakage current (spec). The CSA in front of the shaper gives \SI{4.97}{\milli\volt\per\femto\coulomb} (sim, CSA design), so the test charge of \SI{54.45}{\femto\coulomb}, \ele{339850}, gives a step of \SI{270.8}{\milli\volt}. The channel targets an equivalent noise charge (ENC) below \ele{300} (spec), with shaping of order $n = 3$ and a shaping time constant of \SI{1.1}{\micro\second} (spec).
+
+The use is general nuclear-electronics readout of silicon radiation detectors: counting events and measuring the pulse height in coarse energy windows. Radiation monitors, space instruments among them, radioisotope identification and industrial gauging fit this class. High-resolution X-ray line spectroscopy, as done with silicon drift detectors, needs far lower noise than this channel reaches and lies outside the scope.
+
+\section{Given and designed}
+
+The earlier design fixed the filter: the CR-(RC)$^3$ transfer function, the four capacitors, the design transconductance of \SI{47.18}{\micro\siemens}, the inverse-follow-the-leader-feedback (IFLF) structure of the low-pass section, and the symmetrical OTA with a current-mirror ratio of one. The supply is $\pm\SI{1.25}{\volt}$.
+
+The redesign follows four rules:
+\begin{itemize}
+  \item same filter structure, same transfer function, same OTA topology;
+  \item only the bias currents and the transistor sizes change;
+  \item every OTA keeps its transconductance, so every time constant $C/G_m$ stays;
+  \item new cells for the new OTAs, bias block and shaper; the reference cells stay untouched for comparison.
+\end{itemize}
+The design work covers the hand analysis of the filter and of the OTA noise, the sizing of two new OTA cells and a new bias block, the simulations of both shapers in the same test bench, and the comparison.
+
+\section{Technology and tools}
+
+Both shapers use the thick-oxide devices \texttt{nch\_25\_mac} and \texttt{pch\_25\_mac}, drawn in the Cadence Virtuoso schematic editor and simulated with Spectre through ADE Explorer and ADE Assembler. Python scripts in \texttt{scripts/} reproduce the hand values of \cref{ch:theory} and draw the figures made from data. The report shows simulated operating points, waveforms and the sizing method, but no process data: no threshold voltages and no fitted model parameters.
+
+\section{Structure of this report}
+
+Part~I covers what both shapers share. \Cref{ch:circuit} describes the filter, the OTA, the bias block and the test conditions, and lists all device sizes. \Cref{ch:theory} derives the transfer function, the step response, the OTA transconductance, the noise of the OTA and of the shaper, the linearity and the output baseline. Part~II (\cref{ch:ref}) gives the operating point and the simulated response and noise of the reference shaper, and shows where its noise comes from. Part~III covers the low-noise shaper: \cref{ch:redesign} the sizing method, \cref{ch:ota} the two OTA cells on their own, and \cref{ch:ln} the simulations of the shaper. Part~IV (\cref{ch:comp}) compares the two shapers, explains each difference, and lists the limits of this work. The appendices describe the test benches, the simulation settings and the operating points.
+
+The folders \texttt{Plots\_Reference\_Shaper} and \texttt{Plots\_LowNoise\_Shaper} of the repository hold the Cadence plots of the final designs, and \texttt{data/} holds the exported results.

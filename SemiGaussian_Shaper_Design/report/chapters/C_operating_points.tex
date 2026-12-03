@@ -1,0 +1,60 @@
+\chapter{Operating points}\label{app:op}
+
+All values come from the DC operating point at Typical (sim). The tables leave out the threshold voltages, which come from the foundry device models.
+
+\begin{table}[H]
+  \centering
+  \caption{Reference shaper, OTA2. OTA1, OTA3 and OTA4 match within \SI{0.2}{\percent} in current and $g_m$. $|V_{GS}|$ and $|V_{DS}|$ in volts.}
+  \label{tab:op-ref}
+  \small
+  \begin{tabular}{llrrrrrrl}
+    \toprule
+    Device & Role & $I_D$ (\si{\micro\ampere}) & $|V_{GS}|$ & $|V_{DS}|$ & $g_m$ (\si{\micro\siemens}) & $g_{ds}$ (\si{\nano\siemens}) & $g_m/I_D$ (\si{\siemens\per\ampere}) & Region \\
+    \midrule
+    M0 & pair, $V_{inn}$ & 7.164 & 0.917 & 1.108 & 47.07 & 131.1 & 6.57 & saturation \\
+    M1 & pair, $V_{inp}$ & 7.199 & 0.917 & 1.107 & 47.19 & 131.9 & 6.56 & saturation \\
+    M4 & PMOS diode & 7.164 & 1.060 & 1.060 & 29.78 & 90.1 & 4.16 & saturation \\
+    M5 & PMOS diode & 7.199 & 1.062 & 1.062 & 29.85 & 90.5 & 4.15 & saturation \\
+    M6 & PMOS output & 7.192 & 1.060 & 1.482 & 29.91 & 51.5 & 4.16 & saturation \\
+    M7 & PMOS output & 7.213 & 1.062 & 1.251 & 29.92 & 68.0 & 4.15 & saturation \\
+    M2 & NMOS diode & 7.192 & 1.018 & 1.018 & 29.36 & 110.0 & 4.08 & saturation \\
+    M3 & NMOS output & 7.213 & 1.018 & 1.249 & 29.45 & 78.5 & 4.08 & saturation \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Reference shaper, bias block. M0 is the diode on $I_{\mathrm{bias}}$; M1 to M4 are the tails of OTA1 to OTA4. $V_{GS}$ and $V_{DS}$ in volts.}
+  \label{tab:op-ref-bias}
+  \small
+  \begin{tabular}{llrrrrrl}
+    \toprule
+    Device & Role & $I_D$ (\si{\micro\ampere}) & $V_{GS}$ & $V_{DS}$ & $g_m$ (\si{\micro\siemens}) & $g_{ds}$ & Region \\
+    \midrule
+    M0 & diode & 17.50 & 1.209 & 1.209 & 50.59 & \SI{278.1}{\nano\siemens} & saturation \\
+    M1 to M4 & tails & 14.37 & 1.209 & 0.332 & 30.84 to 30.88 & \SI{23.4}{\micro\siemens} & triode \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Low-noise shaper, one device of each kind (sim; hand where marked). Every device runs in saturation, including the tails of the bias block. $|V_{GS}|$ in volts.}
+  \label{tab:op-ln-full}
+  \small
+  \begin{tabular}{lllrrr}
+    \toprule
+    Cell & Devices & Role & $I_D$ (\si{\micro\ampere}) & $|V_{GS}|$ & $g_m$ (\si{\micro\siemens}) \\
+    \midrule
+    \texttt{OTA\_A} & M0, M1 & input pair & 6.76 & 0.909 & 46.66 \\
+    & M4 to M7 & PMOS mirrors & 6.76 & 1.379 & 16.47 \\
+    & M2, M3 & NMOS mirror & 6.76 & & about 27 (hand) \\
+    \texttt{OTA\_B} & M0, M1 & input pair & 3.45 & 0.768 & 47.96 \\
+    & M4 to M7 & PMOS mirrors & 3.45 & 1.360 & 8.62 \\
+    & M2, M3 & NMOS mirror & 3.45 & 1.086 & 12.16 \\
+    Bias block & M1, M4 & tails of OTA1, OTA2 & 13.51 & & \\
+    & M2, M3 & tails of OTA4, OTA3 & 6.90 & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}

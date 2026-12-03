@@ -1,0 +1,52 @@
+\chapter{OTA cells alone}\label{ch:ota}
+
+Before building the shaper, a separate bench tested both new cells on their own (\cref{app:tb}): an AC analysis for $G_m$, bandwidth and phase, a DC sweep of the differential input for the compression, and a noise analysis for the input-referred noise. The output of each OTA sits at \SI{0}{\volt} through a voltage source that measures its current, and an ideal source gives $I_b$.
+
+This run used the first version of \texttt{OTA\_A}, with the \SI{0.9}{\micro\meter} NMOS mirror (\cref{sec:headroom}). The wider final mirror raises the NMOS $g_m$ and lowers its pole, so the bandwidth, the phase, the offset and the NMOS noise share of the final \texttt{OTA\_A} differ from the values below; the pair sets $G_m$ and the compression, which stay. A rerun with the final cell is open (\cref{sec:lim}). \texttt{OTA\_B} is final.
+
+\section{Results}
+
+\begin{table}[ht]
+  \centering
+  \caption{OTA cells alone at Typical (sim; hand where marked). \texttt{OTA\_A} with the first NMOS mirror (\SI{0.9}{\micro\meter}).}
+  \label{tab:ota}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    Quantity & \texttt{OTA\_A}, $I_b = \SI{14}{\micro\ampere}$ & \texttt{OTA\_B}, $I_b = \SI{7}{\micro\ampere}$ \\
+    \midrule
+    $G_m$ at \SI{1}{\kilo\hertz} & \SI{46.88}{\micro\siemens} & \SI{46.92}{\micro\siemens} \\
+    $G_m$ against the reference OTA (\SI{46.83}{\micro\siemens}) & \SI{+0.1}{\percent} & \SI{+0.2}{\percent} \\
+    $-\SI{3}{\decibel}$ bandwidth of $G_m$ & \SI{13.66}{\mega\hertz} & \SI{29.78}{\mega\hertz} \\
+    Phase of $G_m$ at \SI{1}{\mega\hertz} & \SI{-4.56}{\degree} & \SI{-2.12}{\degree} \\
+    $R_{out}$, $A_0$ (\cref{eq:rout}) & \SI{13.5}{\mega\ohm}, 631 (\SI{56.0}{\decibel}) & \SI{22.1}{\mega\ohm}, 1045 (\SI{60.4}{\decibel}) \\
+    Output offset current, input offset & \SI{+4.50}{\nano\ampere}, \SI{+0.097}{\milli\volt} & \SI{-7.19}{\nano\ampere}, \SI{-0.157}{\milli\volt} \\
+    $g_{mp}/g_{m1}$, $g_{mn}/g_{m1}$ & 0.357, 0.377 & 0.183, 0.259 \\
+    Thermal bracket of \cref{eq:ew} (hand) & 2.09 & 1.63 \\
+    Input noise at \SI{10}{\hertz} & \SI{1.744}{\micro\volt}/$\sqrt{\mathrm{Hz}}$ & \SI{1.802}{\micro\volt}/$\sqrt{\mathrm{Hz}}$ \\
+    Input noise at \SI{1}{\kilo\hertz} & \nVrtHz{156.8} & \nVrtHz{158.1} \\
+    Input noise at \SI{1}{\mega\hertz} & \nVrtHz{29.77} & \nVrtHz{25.95} \\
+    Share at \SI{1}{\mega\hertz}: pair / PMOS / NMOS & 44.1 / 36.9 / 16.7\,\% & 56.8 / 24.9 / 15.3\,\% \\
+    Compression $c(v_d)$ at 50 / 100 / \SI{240}{\milli\volt} & $-0.155$ / $-1.475$ / $-10.03$\,\% & $-2.64$ / $-9.16$ / $-39.8$\,\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Discussion}
+
+\paragraph{Transconductance.} \Cref{eq:gm} with the operating point of each cell gives the AC $G_m$ within \SI{0.1}{\percent} for both cells (hand against sim). After the width trims of \cref{sec:sizing} both cells sit within \SI{0.2}{\percent} of the reference OTA.
+
+\paragraph{Bandwidth.} The long, wide copying transistors add gate capacitance at the mirror nodes, so the new OTAs have a lower bandwidth than an ideal transconductor and a few degrees of phase lag at \SI{1}{\mega\hertz}. \Cref{sec:why} shows that this lag raises the small-signal gain of the shaper.
+
+\paragraph{DC gain and offset.} The longer output devices raise $A_0$ from 320 in the reference OTA to 631 and 1045. The systematic input offset falls from \SI{-0.74}{\milli\volt} in the reference OTA (hand, half the reference baseline, \cref{eq:base}) to \SI{+0.10}{\milli\volt} and \SI{-0.16}{\milli\volt}.
+
+\paragraph{Noise.} At \SI{1}{\mega\hertz} the copying transistors add 1.27 times (\texttt{OTA\_A}) and 0.74 times (\texttt{OTA\_B}) the thermal noise power of the pair, against 2.18 times in the reference OTA (hand, from the simulated shares and the reference noise summary). The white input noise is therefore 0.844 and 0.740 times that of the reference OTA (hand). In \texttt{OTA\_A} flicker noise dominates below about \SI{27}{\kilo\hertz}. In \texttt{OTA\_A} the pair carries \SI{37}{\percent} of the flicker noise at \SI{1}{\kilo\hertz} and the mirrors the rest: a mirror deep in strong inversion has more gate-referred flicker noise than \cref{eq:flicker} predicts with one $K_F$, so the mirror share comes out 1.4 to 1.5 times above the sizing estimate (hand against sim).
+
+\paragraph{Compression.} \Cref{fig:otaiv} shows the output current against the differential input. \texttt{OTA\_A} keeps its compression below \SI{1.5}{\percent} up to \SI{100}{\milli\volt}; \texttt{OTA\_B}, with half the linear range ($V^* = \SI{0.15}{\volt}$ against \SI{0.30}{\volt}, \cref{eq:vstar}), compresses \SI{2.64}{\percent} at \SI{50}{\milli\volt}. In the shaper OTA3 and OTA4 see at most about \SI{66}{\milli\volt}. The output currents saturate at $I_b$, as the pair model predicts.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{ota_iout_vs_vin}
+  \caption{Output current against the differential input, \SI{-400}{\milli\volt} to \SI{400}{\milli\volt}: \texttt{OTA\_A} (red, first NMOS mirror) and \texttt{OTA\_B} (yellow), Typical (sim).}
+  \label{fig:otaiv}
+\end{figure}

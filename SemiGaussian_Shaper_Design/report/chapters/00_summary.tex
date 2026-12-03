@@ -1,0 +1,32 @@
+\chapter*{Summary}
+\addcontentsline{toc}{chapter}{Summary}
+
+A semi-Gaussian pulse shaper follows the charge-sensitive amplifier in the readout channel of a silicon radiation detector. This report redesigns an OTA-C shaper of the CR-(RC)$^3$ type, an earlier design by the author, for lower noise. The redesign keeps the filter: the same capacitors, the same transfer function, the same filter structure and the same OTA topology. Only the bias currents and the transistor sizes change, and every OTA keeps its transconductance. Both shapers use the \SI{2.5}{\volt} devices of a TSMC \SI{65}{\nano\meter} process on a $\pm\SI{1.25}{\volt}$ supply.
+
+The hand analysis derives the transfer function, the noise transfer from each OTA to the output and the input-referred noise of the OTA. It shows that the six transistors that copy the signal current inside each OTA set most of its thermal noise, and that the two OTAs at the filter input set the flicker noise. The low-noise shaper therefore uses two OTA cells: one at \SI{14}{\micro\ampere} with large input devices for the two input OTAs, and one at \SI{7}{\micro\ampere} for the two integrators that set the white noise, with copying transistors of low transconductance in both. From the stand-alone OTA noise, the hand analysis predicts \SI{48.86}{\micro\volt} rms of output noise at typical conditions; the shaper simulation gives \SI{48.83}{\micro\volt}.
+
+In Cadence Spectre schematic simulations the low-noise shaper has 0.61 to 0.64 times the output noise of the reference shaper in all nine process, supply and temperature corners, at \SI{72}{\percent} of its power. Its small-signal pulse keeps the timing of the reference within \SI{0.7}{\percent}. Saturated tail current sources make it more linear: its full-scale gain stays within \SI{1}{\percent} of its small-signal gain in every corner, and the supply moves its peak time by \SIrange{1}{4}{\percent} instead of \SIrange{5}{19}{\percent}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Main results, schematic simulation (sim) unless marked hand. Typical: nominal devices, $\pm\SI{1.25}{\volt}$, \SI{27}{\celsius}. ENC of the shaper alone on the bench scale (\cref{sec:enc}).}
+  \label{tab:key}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    & Reference shaper & Low-noise shaper \\
+    \midrule
+    Output noise, \SI{10}{\hertz} to \SI{10}{\giga\hertz}, Typical & \SI{78.45}{\micro\volt} & \SI{48.83}{\micro\volt} \\
+    Output noise, worst corner (SS 1.05 \SI{125}{\celsius}) & \SI{93.76}{\micro\volt} & \SI{58.34}{\micro\volt} \\
+    ENC of the shaper, Typical / worst corner & \ele{212.9} / \ele{253.5} & \ele{128.6} / \ele{155.6} \\
+    Peak time, 10\,\% step, Typical & \SI{1.841}{\micro\second} & \SI{1.853}{\micro\second} \\
+    FWHM, 10\,\% step, Typical & \SI{2.161}{\micro\second} & \SI{2.154}{\micro\second} \\
+    Gain $A/|V_{\mathrm{step}}|$, 10\,\% step, Typical & \num{0.4695} & \num{0.4782} \\
+    Full-scale gain against 10\,\% gain, Typical & \SI{-1.75}{\percent} & \SI{-0.50}{\percent} \\
+    Peak-time spread over the nine corners, full scale & $\times 2.06$ & $\times 1.55$ \\
+    Power & \SI{332}{\micro\watt} (hand) & \SI{239.1}{\micro\watt} \\
+    Output baseline, Typical & \SI{-1.48}{\milli\volt} & \SI{-0.77}{\milli\volt} \\
+    Baseline spread from mismatch, $\sigma$ & not simulated & \SI{3.49}{\milli\volt} \\
+    \bottomrule
+  \end{tabular}
+\end{table}

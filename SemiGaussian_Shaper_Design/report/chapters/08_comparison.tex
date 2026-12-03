@@ -1,0 +1,93 @@
+\chapter{Comparison and conclusions}\label{ch:comp}
+
+\section{Results side by side}
+
+\begin{table}[ht]
+  \centering
+  \caption{Reference and low-noise shaper (sim unless marked hand). Typical values with tight tolerances; corner values with default tolerances.}
+  \label{tab:comp}
+  \small
+  \begin{tabularx}{\textwidth}{lll>{\raggedright\arraybackslash}X}
+    \toprule
+    Quantity & Reference & Low-noise & Cause (section) \\
+    \midrule
+    Output noise, Typical & \SI{78.45}{\micro\volt} & \SI{48.83}{\micro\volt} & copying $g_m$, pair area (\ref{sec:why-noise}) \\
+    Output noise ratio, nine corners & 1 & 0.61 to 0.64 & \\
+    ENC, bench scale, nine corners & \ele{181.2} to \ele{253.5} & \ele{109.7} to \ele{155.6} & \\
+    Gain, 10\,\% & \num{0.4695} & \num{0.4782} & OTA phase lag (\ref{sec:why-gain}) \\
+    Peak time / FWHM, 10\,\% & \SI{1.841}{} / \SI{2.161}{\micro\second} & \SI{1.853}{} / \SI{2.154}{\micro\second} & \\
+    $\varepsilon$, Typical & \SI{-1.75}{\percent} & \SI{-0.50}{\percent} & saturated tails (\ref{sec:why-lin}) \\
+    $\varepsilon$, eight other corners & not run & \SI{-0.38}{\percent} to \SI{-0.96}{\percent} & \\
+    Peak-time spread, full scale & $\times 2.06$ & $\times 1.55$ & supply term removed (\ref{sec:why-time}) \\
+    Baseline, Typical & \SI{-1.48}{\milli\volt} & \SI{-0.77}{\milli\volt} & mirror copy error (\ref{sec:why-base}) \\
+    Power & \SI{332}{\micro\watt} (hand) & \SI{239.1}{\micro\watt} & \SI{7}{\micro\ampere} in OTA3, OTA4 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Why the results differ}\label{sec:why}
+
+\subsection{Noise}\label{sec:why-noise}
+
+The input pairs of OTA3 and OTA4 keep the $g_m$ that the transfer function needs, so their thermal noise stays (\cref{tab:ln-split}). Everything else drops. In OTA3 and OTA4 the copying transistors run at half the current and a lower $g_m/I_D$, which takes the thermal bracket of \cref{eq:ew} from 2.89 to 1.63. These two OTAs carry the largest white bandwidths, so the noise above \SI{1}{\kilo\hertz} falls to 0.65 to 0.68 times. In OTA1 and OTA2 the input pair has 4.1 times the gate area and the mirrors a lower $g_m/I_D$; the flicker noise below \SI{1}{\kilo\hertz} falls to 0.40 to 0.45 times. The stand-alone OTA noise and \cref{eq:vn,eq:bk} predict the result within \SI{0.1}{\percent} at Typical (\cref{tab:pred}).
+
+\subsection{Gain and timing}\label{sec:why-gain}
+
+In the shaper the new OTAs reach \SI{46.05}{\micro\siemens} and \SI{46.47}{\micro\siemens} (\cref{sec:newbias}). With these values alone the filter of \cref{eq:H} would peak \SI{1.1}{\percent} later and be \SI{1.7}{\percent} wider than the ideal filter, at the same gain (\cref{tab:gainmodel}). The new OTAs also have a lower bandwidth (\cref{tab:ota}). A single pole per OTA, placed so that it gives the simulated phase at \SI{1}{\mega\hertz} ($f_p = \SI{1}{\mega\hertz}/\tan|\varphi|$: \SI{12.54}{\mega\hertz} for \texttt{OTA\_A}, \SI{27.01}{\mega\hertz} for \texttt{OTA\_B}), adds phase lag in the integrator loops. The lag raises the peak and narrows the pulse. Both effects together reproduce the simulated pulse within \SI{0.4}{\percent} (\cref{tab:gainmodel,fig:stepmodel}). The gain offset of \SI{+1.85}{\percent} is fixed and the same at every amplitude; the gain calibration of the channel removes it.
+
+\begin{table}[ht]
+  \centering
+  \caption{10\,\% step at Typical: linear models of the low-noise shaper (hand, \texttt{scripts/shaper\_model.py}) against simulation (tight tolerances).}
+  \label{tab:gainmodel}
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Model & Gain & Peak time & FWHM \\
+    \midrule
+    Ideal filter, all $G_m = \SI{46.83}{\micro\siemens}$ (hand) & \num{0.4699} & \SI{1.820}{\micro\second} & \SI{2.165}{\micro\second} \\
+    $G_m$ of each OTA in the shaper (hand) & \num{0.4692} & \SI{1.840}{\micro\second} & \SI{2.202}{\micro\second} \\
+    $G_m$ in the shaper and one pole per OTA (hand) & \num{0.4782} & \SI{1.848}{\micro\second} & \SI{2.162}{\micro\second} \\
+    Low-noise shaper (sim) & \num{0.4782} & \SI{1.853}{\micro\second} & \SI{2.154}{\micro\second} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_step_model}
+  \caption{10\,\% step: ideal filter and the linear model of the low-noise shaper with the OTA $G_m$ in the shaper and one excess pole per OTA (hand).}
+  \label{fig:stepmodel}
+\end{figure}
+
+\subsection{Linearity}\label{sec:why-lin}
+
+In the reference shaper the triode tails let $I_b$ follow the tail node by \SI{16}{\percent} per \SI{100}{\milli\volt}; during a full-scale pulse the tail node falls and $G_m$ drops with it. The saturated tails of the new bias block cut this to \SI{1.8}{\percent} per \SI{100}{\milli\volt}, and the linearity improves from \SI{-1.75}{\percent} to \SI{-0.50}{\percent}. A nonlinear model of the pairs with the simulated tail conductances gives about \SI{-0.2}{\percent} (hand); the remaining part has no model yet. In the corners the low-noise shaper stays within \SI{1}{\percent}, after the headroom fix of \cref{sec:headroom}.
+
+\subsection{Timing over the corners}\label{sec:why-time}
+
+The time constants follow $G_m$, and $G_m$ of each pair follows the mobility and threshold of its devices. In the reference shaper the triode tails add a supply term: $I_b$ follows $\VSS$. The supply moves the full-scale peak time by \SIrange{5}{19}{\percent} in the reference and by \SIrange{1}{4}{\percent} in the low-noise shaper (sim, same process and temperature, VDDA 0.95 against 1.05). The total spread falls from $\times 2.06$ to $\times 1.55$. The rest comes from temperature and process; a bias current that tracks the transconductance of the pairs would remove it, but that changes the bias topology, which the design rules exclude.
+
+\subsection{Baseline}\label{sec:why-base}
+
+The systematic baseline comes from the mirror copy errors of OTA1 and OTA2 (\cref{eq:base}). The longer output devices of \texttt{OTA\_A} reduce it from \SI{-1.48}{\milli\volt} to \SI{-0.77}{\milli\volt}. The random part, \SI{3.49}{\milli\volt} ($\sigma$), is larger; the readout has to subtract the baseline of each pulse (\cref{sec:mc}).
+
+\section{Limits of this work}\label{sec:lim}
+
+\begin{itemize}
+  \item All results come from schematic simulation. Part~2 adds the layout parasitics.
+  \item Only the Typical runs use tight simulator tolerances. The corner runs carry about \SI{40}{\nano\second} on the peak times and \SI{0.3}{\percent} on the linearity.
+  \item The 1\,\% step carries a common error of a few microvolts in both benches: a straight line through the 1\,\% and 10\,\% amplitudes gives the same offset of \SI{5.56}{\micro\volt} for both shapers (hand). The report therefore uses the 10\,\% step as the small-signal reference.
+  \item The stand-alone results of \texttt{OTA\_A} (\cref{tab:ota}) and the noise summaries of \cref{sec:ln-noise} come from the first NMOS mirror of \texttt{OTA\_A}. The total noise of the final design differs by less than \SI{0.15}{\percent}, but the bandwidth, phase and offset of the final cell still need a stand-alone run.
+  \item The bench drives the shaper from an ideal step. The output resistance and the noise of a real CSA are not included; the ENC of \cref{eq:enc} belongs to the shaper alone.
+  \item The power of the reference shaper is a hand value from its operating point, and its mismatch spread was not simulated.
+  \item The corners do not include radiation effects. For a space instrument, threshold shifts from the total ionizing dose would eat into the same headroom as in \cref{sec:headroom}; a radiation corner needs a mission dose first.
+\end{itemize}
+
+\section{Next steps}
+
+\begin{enumerate}
+  \item Part~2: layout of \texttt{OTA\_A}, \texttt{OTA\_B}, the bias block and the shaper, DRC, LVS, extraction and post-layout simulation.
+  \item Stand-alone run of the final \texttt{OTA\_A}: bandwidth, phase, offset and noise.
+  \item Corner transients with tight tolerances.
+  \item A radiation corner once the mission dose is known.
+\end{enumerate}

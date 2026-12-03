@@ -1,0 +1,225 @@
+\chapter{Theory}\label{ch:theory}
+
+This chapter derives the filter, the OTA and the noise relations that both shapers share. Results from the literature cite their source and page. Results derived in this report say so. The script \texttt{scripts/shaper\_model.py} evaluates every hand value of this chapter.
+
+\section{Transfer function}\label{sec:tf}
+
+\subsection{OTA and CR section}
+
+An ideal OTA delivers an output current proportional to its differential input:
+\begin{equation}
+  I_{out} = G_m \left( V_{inp} - V_{inn} \right)
+  \label{eq:ota}
+\end{equation}
+OTA1 has $V_{inp} = 0$, and its inverting input and its output both sit at node $x$, so it draws $G_m V_x$ from node $x$, as a resistor $1/G_m$ to ground would. With $C_8$ from the CSA output to node $x$, Kirchhoff's current law at node $x$ gives the CR high-pass (derived here):
+\begin{equation}
+  \frac{V_x}{\vcsa} = \frac{s\tau_d}{1 + s\tau_d} , \qquad \tau_d = \frac{C_8}{G_m}
+  \label{eq:cr}
+\end{equation}
+
+\subsection{IFLF low-pass}
+
+Each integrator OTA drives its capacitor with the difference between its input node and $\Vout$ (\cref{fig:block}). The three node equations are (derived here, all OTAs with the same $G_m$):
+\begin{equation}
+  \begin{aligned}
+    s C_1 V_a &= G_m \left( V_x - \Vout \right) \\
+    s C_2 V_b &= G_m \left( V_a - \Vout \right) \\
+    s C_3 \Vout &= G_m \left( V_b - \Vout \right)
+  \end{aligned}
+  \label{eq:nodes}
+\end{equation}
+Solving from the output backwards, $V_b = (1 + s\tau_c)\Vout$, $V_a = \Vout + s\tau_b V_b$ and $V_x = \Vout + s\tau_a V_a$, which gives the low-pass (derived here):
+\begin{equation}
+  H_{LP}(s) = \frac{\Vout}{V_x} = \frac{1}{1 + s\tau_a + s^2\tau_a\tau_b + s^3\tau_a\tau_b\tau_c}
+  \label{eq:lp}
+\end{equation}
+with the time constants
+\begin{equation}
+  \tau_a = \frac{C_1}{G_m} , \qquad \tau_b = \frac{C_2}{G_m} , \qquad \tau_c = \frac{C_3}{G_m}
+  \label{eq:taus}
+\end{equation}
+The low-pass has unity gain at DC: the feedback from $\Vout$ to every integrator makes the output follow node $x$.
+
+\subsection{Complete shaper}
+
+The shaper is the product of \cref{eq:cr,eq:lp} (derived here):
+\begin{equation}
+  H(s) = \frac{\Vout}{\vcsa} = \frac{s\tau_d}{1 + s\tau_d} \cdot \frac{1}{1 + s\tau_a + s^2\tau_a\tau_b + s^3\tau_a\tau_b\tau_c}
+  \label{eq:H}
+\end{equation}
+Every time constant is a capacitor divided by $G_m$, so a change of $G_m$ scales the time axis of the pulse and leaves its shape and height alone. \Cref{tab:tf} gives the values at the design $G_m$ and at the $G_m$ of the reference OTA as built (\cref{sec:gm}). \Cref{fig:bode} shows the magnitude of \cref{eq:H}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Time constants and poles of the shaper (hand, \cref{eq:cr,eq:lp,eq:taus}).}
+  \label{tab:tf}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    & $G_m = \SI{47.18}{\micro\siemens}$ (design) & $G_m = \SI{46.83}{\micro\siemens}$ (reference OTA) \\
+    \midrule
+    $\tau_d$, $\tau_a$ & \SI{1.145}{\micro\second}, \SI{1.142}{\micro\second} & \SI{1.153}{\micro\second}, \SI{1.150}{\micro\second} \\
+    $\tau_b$, $\tau_c$ & \SI{443.6}{\nano\second}, \SI{202.0}{\nano\second} & \SI{446.9}{\nano\second}, \SI{203.5}{\nano\second} \\
+    Low-pass, real pole & \SI{280.8}{\kilo\hertz} & \SI{278.7}{\kilo\hertz} \\
+    Low-pass, complex pair & \SI{374.6}{\kilo\hertz}, $Q = 0.739$ & \SI{371.8}{\kilo\hertz}, $Q = 0.739$ \\
+    Band-pass peak & 0.6615 at \SI{182.3}{\kilo\hertz} & 0.6615 at \SI{180.9}{\kilo\hertz} \\
+    $-\SI{3}{\decibel}$ band & \SIrange{76.9}{344.0}{\kilo\hertz} & \SIrange{76.3}{341.4}{\kilo\hertz} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_ideal_bode}
+  \caption{Magnitude of the shaper and of its two sections, $G_m = \SI{46.83}{\micro\siemens}$ (hand, \cref{eq:cr,eq:lp,eq:H}).}
+  \label{fig:bode}
+\end{figure}
+
+\section{Step response}\label{sec:step}
+
+The bench drives $C_8$ with a ramp that reaches $V_{\mathrm{step}}$ in \SI{330}{\nano\second} (\cref{sec:conditions}). Three numbers describe the output pulse: its amplitude $A$ against the baseline, its peak time $t_p$ from the start of the ramp, and its full width at half maximum (FWHM). The gain of the shaper is
+\begin{equation}
+  G_{\mathrm{step}} = \frac{A}{|V_{\mathrm{step}}|}
+  \label{eq:gain}
+\end{equation}
+A linear shaper has the same $G_{\mathrm{step}}$, $t_p$ and FWHM at every step size. For \cref{eq:H} with $G_m = \SI{46.83}{\micro\siemens}$ and the \SI{330}{\nano\second} ramp, the script gives $G_{\mathrm{step}} = 0.4699$, $t_p = \SI{1.820}{\micro\second}$ and FWHM $= \SI{2.165}{\micro\second}$ (hand). \Cref{fig:stepmodel} in \cref{ch:comp} shows this pulse.
+
+\section{OTA transconductance and output resistance}\label{sec:gm}
+
+At balance the OTA transconductance is close to $g_{m1}$ of one input transistor. The mirrors lose a little: the diode node of each mirror also sees the output conductances of the devices on it. For the two signal paths of \cref{sec:ota} the small-signal model gives (derived here, mirror ratio one, output at AC ground)
+\begin{equation}
+  G_m = \bar{g}_{m1}\, \alpha_p \, \frac{1 + \alpha_n}{2}
+  \label{eq:gm}
+\end{equation}
+where $\bar{g}_{m1}$ is the mean $g_m$ of M0 and M1 and the mirror gains are
+\begin{equation}
+  \alpha_p = \frac{g_{m7}}{g_{m5} + g_{ds5} + g_{ds1}} , \qquad
+  \alpha_n = \frac{g_{m3}}{g_{m2} + g_{ds2} + g_{ds6}}
+  \label{eq:alpha}
+\end{equation}
+The output resistance and the DC gain of the OTA are
+\begin{equation}
+  R_{out} = \frac{1}{g_{ds7} + g_{ds3}} , \qquad A_0 = G_m R_{out}
+  \label{eq:rout}
+\end{equation}
+For OTA2 of the reference shaper, the simulated operating point (\cref{tab:op-ref}) gives $\alpha_p = 0.99493$, $\alpha_n = 0.99758$, $G_m = \SI{46.83}{\micro\siemens}$, $R_{out} = \SI{6.82}{\mega\ohm}$ and $A_0 = 320$ (hand). The reference OTA runs \SI{0.7}{\percent} below the design value of \SI{47.18}{\micro\siemens}. The low-noise OTAs aim at the \SI{46.83}{\micro\siemens} of the reference OTA, so that both shapers share one transfer function.
+
+\section{Noise}\label{sec:noise}
+
+\subsection{Noise of one MOS transistor}
+
+In saturation the channel of a MOS transistor has a thermal noise current \cite[slide~20]{palermo2012noise}
+\begin{equation}
+  \overline{i_d^2} = 4kT\gamma\, g_m \, \Delta f
+  \label{eq:thermal}
+\end{equation}
+with $\gamma = 2/3$ in the long-channel model of the source. Traps at the oxide interface add flicker noise, which the same source writes as a gate-referred voltage \cite[slides~21, 23]{palermo2012noise}
+\begin{equation}
+  S_{vg}(f) = \frac{K_F}{C_{ox} W L} \cdot \frac{1}{f}
+  \label{eq:flicker}
+\end{equation}
+$K_F$ depends on the technology. At a given gate area $WL$ the flicker voltage is fixed; a larger gate area lowers it.
+
+\subsection{Input-referred noise of the OTA}
+
+Each transistor's noise current reaches the OTA output with a gain close to one: a pair current through the mirrors, a mirror current through its own branch. The output noise current is therefore $4kT\gamma(2g_{m1} + 4g_{mp} + 2g_{mn})$, with $g_{mp}$ for each of the four PMOS and $g_{mn}$ for each of the two NMOS mirror transistors. Divided by $G_m^2 \approx g_{m1}^2$, the input-referred thermal noise is (derived here, equal $\gamma$ for all devices)
+\begin{equation}
+  \overline{e_w^2} = \frac{8kT\gamma}{g_{m1}} \left( 1 + \frac{2 g_{mp}}{g_{m1}} + \frac{g_{mn}}{g_{m1}} \right)
+  \label{eq:ew}
+\end{equation}
+The bracket is the noise penalty of the copying transistors. Each device of the OTA carries $I_b/2$, so the ratios $g_{mp}/g_{m1}$ and $g_{mn}/g_{m1}$ equal the ratios of their $g_m/I_D$: copying transistors with a low $g_m/I_D$ add little noise. The same path gains give the input-referred flicker noise (derived here)
+\begin{equation}
+  \overline{e_f^2}(f) = 2 S_{vg,1} + 4 \left( \frac{g_{mp}}{g_{m1}} \right)^2 S_{vg,p} + 2 \left( \frac{g_{mn}}{g_{m1}} \right)^2 S_{vg,n}
+  \label{eq:ef}
+\end{equation}
+with $S_{vg}$ from \cref{eq:flicker} for each device type and size.
+
+\subsection{Noise transfer from each OTA to the output}
+
+The input-referred noise $e_k$ of OTA $k$ acts as a voltage in series with its non-inverting input. In OTA1 it drives node $x$ through the resistor $1/G_m$ against $C_8$. In OTA2 it adds to $V_x$. In OTA3 and OTA4 it adds to $V_a$ and $V_b$. Solving \cref{eq:nodes} with these sources gives the four noise transfers (derived here):
+\begin{equation}
+  N_1 = \frac{H_{LP}}{1 + s\tau_d} , \quad
+  N_2 = H_{LP} , \quad
+  N_3 = s\tau_a\, H_{LP} , \quad
+  N_4 = s^2\tau_a\tau_b\, H_{LP}
+  \label{eq:ntf}
+\end{equation}
+$N_1$ and $N_2$ pass DC with unity gain, so the flicker noise of OTA1 and OTA2 reaches the output in full. $N_3$ and $N_4$ block DC and pass high frequencies: they carry the white noise of OTA3 and OTA4 (\cref{fig:ntf}). Noise from independent sources adds in power at the output, each source weighted by the squared magnitude of its transfer function \cite[slide~26]{palermo2012noise}:
+\begin{equation}
+  \overline{v_n^2} = \sum_{k=1}^{4} \int_{f_1}^{f_2} \left| N_k(j2\pi f) \right|^2 \overline{e_k^2}(f)\, df
+  \label{eq:vn}
+\end{equation}
+With $\overline{e_k^2}(f) = e_{w,k}^2 + K_k/f$, each OTA contributes through two numbers of its transfer function, a white bandwidth and a flicker weight (derived here):
+\begin{equation}
+  B_k = \int_{f_1}^{f_2} |N_k|^2 \, df , \qquad F_k = \int_{f_1}^{f_2} \frac{|N_k|^2}{f} \, df
+  \label{eq:bk}
+\end{equation}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_noise_transfer}
+  \caption{Noise transfer from the input-referred noise of each OTA to $\Vout$, $G_m = \SI{46.83}{\micro\siemens}$ (hand, \cref{eq:ntf}).}
+  \label{fig:ntf}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \caption{White bandwidth and flicker weight of each OTA, \SI{10}{\hertz} to \SI{10}{\giga\hertz}, $G_m = \SI{46.83}{\micro\siemens}$ (hand, \cref{eq:bk}).}
+  \label{tab:bk}
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    & OTA1 & OTA2 & OTA3 & OTA4 \\
+    \midrule
+    White bandwidth $B_k$ & \SI{137.4}{\kilo\hertz} & \SI{264.0}{\kilo\hertz} & \SI{679.7}{\kilo\hertz} & \SI{1492.2}{\kilo\hertz} \\
+    Flicker weight $F_k$ & 9.289 & 10.008 & 2.373 & 2.220 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{tab:bk} sets the design priorities. OTA4 sees eleven times the white bandwidth of OTA1, so its white noise matters most. OTA1 and OTA2 carry four times the flicker weight of OTA3 and OTA4, so their flicker noise matters most.
+
+\subsection{Equivalent noise charge}\label{sec:enc}
+
+The ENC is the input charge that gives a signal-to-noise ratio of one \cite[p.~16]{spieler2003}. For the shaper alone, the bench refers the output noise to the CSA input through the full-scale step: \SI{54.45}{\femto\coulomb}, or $N_{FS} = \ele{339850}$, gives the step $V_{\mathrm{step}} = \SI{-270.8}{\milli\volt}$ and the output amplitude $A_{FS}$. So (derived here)
+\begin{equation}
+  \mathrm{ENC} = v_{n,\mathrm{rms}} \, \frac{N_{FS}}{A_{FS}}
+  \label{eq:enc}
+\end{equation}
+This bench-scale ENC excludes the CSA noise and the output resistance of the CSA. It compares the two shapers on one scale.
+
+\section{Linearity}\label{sec:lin}
+
+The report measures linearity as the full-scale gain against the 10\,\% gain:
+\begin{equation}
+  \varepsilon = \frac{G_{\mathrm{step}}(100\,\%)}{G_{\mathrm{step}}(10\,\%)} - 1
+  \label{eq:lin}
+\end{equation}
+Two mechanisms make $\varepsilon$ negative. First, the input pair compresses: its output current saturates at $\pm I_b$, and its linear input range is about $V^* = 2/(g_m/I_D)$ \cite[slide~3]{murmann2024}, with $g_m/I_D$ of one input transistor:
+\begin{equation}
+  V^* = \frac{2 I_D}{g_m} = \frac{I_b}{g_{m1}}
+  \label{eq:vstar}
+\end{equation}
+The DC sweep of the OTA measures the compression at a differential input $v_d$ as
+\begin{equation}
+  c(v_d) = \frac{I_{out}(v_d)}{G_m v_d} - 1
+  \label{eq:comp}
+\end{equation}
+Second, a tail transistor in the triode region changes $I_b$, and with it $G_m$, when the input common mode moves with the signal. OTA1 and OTA2 see the largest inputs, up to about \SI{235}{\milli\volt} at full scale (hand, from the node voltages).
+
+\section{Output baseline}\label{sec:base}
+
+At DC, $C_8$ blocks the input and every integrator OTA must deliver zero current. With an input offset $V_{os,k}$ at the non-inverting input of OTA $k$, OTA1 sets $V_x = V_{os,1}$ and OTA2 sets $\Vout = V_x + V_{os,2}$. OTA3 and OTA4 only set the levels of $V_a$ and $V_b$. The output baseline is therefore (derived here)
+\begin{equation}
+  V_{base} = V_{os,1} + V_{os,2} , \qquad \sigma_{base} = \sqrt{\sigma_{os,1}^2 + \sigma_{os,2}^2}
+  \label{eq:base}
+\end{equation}
+The random part of each offset comes from mismatch, whose standard deviation falls with the inverse square root of the gate area \cite[p.~915]{pelgrom1998}. The systematic part comes from unequal drain voltages on the diode and output sides of the mirrors.
+
+\section{Power}\label{sec:power}
+
+Each OTA draws $2 I_b$ from $\VDD$: $I_b$ through the PMOS diodes and $I_b$ through the output branches. The bias block adds its reference current. The power is (derived here)
+\begin{equation}
+  P = \left( \VDD - \VSS \right) \left( \sum_{k=1}^{4} 2 I_{b,k} + I_{\mathrm{bias}} \right)
+  \label{eq:power}
+\end{equation}

@@ -1,0 +1,48 @@
+% OTA-C shaper: CR high-pass (C8 and OTA1) followed by the IFLF low-pass (OTA2-OTA4).
+% Every non-inverting input sits on the signal line y = 2; the output feeds back from the top line.
+\begin{circuitikz}[font=\small]
+\def\yb{3.9}
+% source and CR section
+\draw (0,0) node[ground]{} to[V, invert, l=$v_{\mathrm{csa}}$] (0,2) to[C, l=$C_8$] (2.2,2) coordinate(x);
+\node[op amp, scale=0.8] (A1) at (3.4,0.6) {};
+\node[font=\scriptsize] at ($(A1.center)+(0,-0.85)$) {OTA1};
+\draw (A1.-) -| (x);
+\draw (A1.+) -- ++(-0.3,0) node[ground]{};
+\draw (A1.out) -- ++(0.4,0) coordinate(o1) -- (o1 |- x);
+% first integrator
+\node[op amp, scale=0.8, anchor=+] (A2) at (5.8,2) {};
+\node[font=\scriptsize] at ($(A2.center)+(0.15,0.85)$) {OTA2};
+\draw (x) -- (A2.+);
+\fill (x) circle(1.5pt) (o1 |- x) circle(1.5pt);
+\node[above] at (x) {$x$};
+% second integrator
+\node[op amp, scale=0.8, anchor=+] (A3) at (9.0,2) {};
+\node[font=\scriptsize] at ($(A3.center)+(0.15,0.85)$) {OTA3};
+\draw (A2.out) -- ++(0.25,0) |- (A3.+);
+\coordinate (va) at ($(A2.out |- A3.+)+(0.8,0)$);
+\draw (va) to[C, l_=$C_1$] ++(0,-1.7) node[ground]{};
+\fill (va) circle(1.5pt);
+\node[above] at (va) {$V_a$};
+% output integrator
+\node[op amp, scale=0.8, anchor=+] (A4) at (12.2,2) {};
+\node[font=\scriptsize] at ($(A4.center)+(0.15,0.85)$) {OTA4};
+\draw (A3.out) -- ++(0.25,0) |- (A4.+);
+\coordinate (vb) at ($(A3.out |- A4.+)+(0.8,0)$);
+\draw (vb) to[C, l_=$C_2$] ++(0,-1.7) node[ground]{};
+\fill (vb) circle(1.5pt);
+\node[above] at (vb) {$V_b$};
+% output node
+\coordinate (vo) at ($(A4.out |- A4.+)+(0.8,0)$);
+\draw (A4.out) -- ++(0.25,0) |- (vo);
+\draw (vo) to[C, l_=$C_3$] ++(0,-1.7) node[ground]{};
+\draw (vo) -- ++(1.1,0) node[ocirc]{} node[right]{$\Vout$};
+\fill (vo) circle(1.5pt);
+% feedback from the output to every inverting integrator input
+\draw (A2.-) -- ++(-0.3,0) coordinate(m2);
+\draw (A3.-) -- ++(-0.3,0) coordinate(m3);
+\draw (A4.-) -- ++(-0.3,0) coordinate(m4);
+\draw (m2) -- (m2 |- 0,\yb) -- (vo |- 0,\yb) -- (vo);
+\draw (m3) -- (m3 |- 0,\yb);
+\draw (m4) -- (m4 |- 0,\yb);
+\fill (m3 |- 0,\yb) circle(1.5pt) (m4 |- 0,\yb) circle(1.5pt);
+\end{circuitikz}

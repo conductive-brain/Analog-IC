@@ -1,0 +1,17 @@
+ota,device,role,id_A,vds_V,gm_S,gds_S,region
+OTA1,M0,input pair (gate Vinn = own output),7.170e-6,1.107,47.09e-6,131.3e-9,2
+OTA1,M1,input pair (gate Vinp = gnd),7.204e-6,1.106,47.21e-6,132.1e-9,2
+OTA1,M4,PMOS diode (net1),-7.170e-6,-1.061,29.79e-6,90.18e-9,2
+OTA1,M5,PMOS diode (net2),-7.204e-6,-1.062,29.86e-6,90.51e-9,2
+OTA1,M6,PMOS mirror output (to net),-7.198e-6,-1.482,29.93e-6,51.51e-9,2
+OTA1,M7,PMOS mirror output (to Vout),-7.219e-6,-1.251,29.93e-6,68.06e-9,2
+OTA1,M2,NMOS diode (net),7.198e-6,1.018,29.37e-6,110.1e-9,2
+OTA1,M3,NMOS mirror output (to Vout),7.219e-6,1.249,29.46e-6,78.6e-9,2
+OTA2,M0,input pair (gate Vinn = Vout),7.164e-6,1.108,47.07e-6,131.1e-9,2
+OTA2,M1,input pair (gate Vinp = node x),7.199e-6,1.107,47.19e-6,131.9e-9,2
+OTA2,M4,PMOS diode (net1),-7.164e-6,-1.060,29.78e-6,90.12e-9,2
+OTA2,M5,PMOS diode (net2),-7.199e-6,-1.061,29.85e-6,90.46e-9,2
+OTA2,M6,PMOS mirror output (to net),-7.192e-6,-1.482,29.91e-6,51.45e-9,2
+OTA2,M7,PMOS mirror output (to c1 node),-7.213e-6,-1.251,29.92e-6,68.0e-9,2
+OTA2,M2,NMOS diode (net),7.192e-6,1.018,29.36e-6,110.0e-9,2
+OTA2,M3,NMOS mirror output,7.213e-6,1.249,29.45e-6,78.54e-9,2

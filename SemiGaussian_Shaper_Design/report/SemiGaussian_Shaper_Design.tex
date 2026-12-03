@@ -1,0 +1,52 @@
+\documentclass[11pt,a4paper]{report}
+\input{preamble}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{40mm}
+  {\LARGE\bfseries Low-Noise Redesign of an\\[2mm] OTA-C Semi-Gaussian Pulse Shaper\par}
+  \vspace{8mm}
+  {\Large Design and Schematic Verification in TSMC 65\,nm\par}
+  \vspace{20mm}
+  {\large Fourth-order CR-(RC)$^3$ shaper for silicon radiation detectors\par}
+  \vspace{6mm}
+  {\normalsize Part 1 of 2. Part 2 covers the layout and post-layout verification.\par}
+  \vfill
+  {\normalsize Draft, December 2026\par}
+\end{titlepage}
+
+\input{chapters/00_summary}
+
+\tableofcontents
+
+\part{Common design}
+\input{chapters/01_introduction}
+\input{chapters/02_circuit}
+\input{chapters/03_theory}
+
+\part{Reference shaper}
+\input{chapters/04_reference}
+
+\part{Low-noise shaper}
+\input{chapters/05_redesign}
+\input{chapters/06_ota_cells}
+\input{chapters/07_lownoise_results}
+
+\part{Comparison}
+\input{chapters/08_comparison}
+
+\appendix
+\crefalias{chapter}{appendix}
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{part}{Appendices}
+\part*{Appendices}
+\input{chapters/A_testbenches}
+\input{chapters/B_settings}
+\input{chapters/C_operating_points}
+
+\printbibliography[heading=bibintoc]
+
+\end{document}

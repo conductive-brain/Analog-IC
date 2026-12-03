@@ -1,0 +1,236 @@
+\chapter{Low-noise shaper}\label{ch:ln}
+
+The low-noise shaper puts \texttt{OTA\_A} at OTA1 and OTA2, \texttt{OTA\_B} at OTA3 and OTA4, and the new bias block at $I_{\mathrm{bias}} = \SI{14}{\micro\ampere}$, in the bench of the reference shaper. \Cref{fig:sch-ln} shows the cell. All results in this chapter come from the final design.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{sch_lownoise_shaper}
+  \caption{Low-noise shaper cell (Cadence schematic): I15 (OTA1) and I23 (OTA2) are \texttt{OTA\_A}, I17 (OTA3) and I22 (OTA4) are \texttt{OTA\_B}, I19 is the bias block. The capacitors sit in the test bench.}
+  \label{fig:sch-ln}
+\end{figure}
+
+\section{Operating point}\label{sec:op-ln}
+
+\Cref{tab:op-ln} summarizes the operating point at Typical; every transistor runs in saturation (sim). The copying transistors run at a $g_m/I_D$ of 2.4 to 4.0, against 4.1 in the reference OTA, and the pair of \texttt{OTA\_B} at 13.9, in moderate inversion.
+
+\begin{table}[ht]
+  \centering
+  \caption{Low-noise shaper, operating point at Typical (sim; hand where marked). Each device carries $I_b/2$.}
+  \label{tab:op-ln}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    Quantity & \texttt{OTA\_A} (OTA1, OTA2) & \texttt{OTA\_B} (OTA3, OTA4) \\
+    \midrule
+    Tail current $I_b$ (design) & \SI{13.51}{\micro\ampere} (\SI{14}{\micro\ampere}) & \SI{6.90}{\micro\ampere} (\SI{7}{\micro\ampere}) \\
+    Pair: $g_m$, $V_{GS}$, $g_m/I_D$ & \SI{46.66}{\micro\siemens}, \SI{0.909}{\volt}, \SI{6.91}{\siemens\per\ampere} & \SI{47.96}{\micro\siemens}, \SI{0.768}{\volt}, \SI{13.9}{\siemens\per\ampere} \\
+    PMOS M4 to M7: $g_m$, $V_{SG}$, $g_m/I_D$ & \SI{16.47}{\micro\siemens}, \SI{1.379}{\volt}, \SI{2.44}{\siemens\per\ampere} & \SI{8.62}{\micro\siemens}, \SI{1.360}{\volt}, \SI{2.50}{\siemens\per\ampere} \\
+    NMOS M2, M3: $g_m$, $g_m/I_D$ & about \SI{27}{\micro\siemens}, \SI{4.0}{\siemens\per\ampere} (hand) & \SI{12.16}{\micro\siemens}, \SI{3.52}{\siemens\per\ampere} \\
+    OTA $G_m$ in the shaper (\cref{eq:gm}, hand) & \SI{46.05}{\micro\siemens} & \SI{46.47}{\micro\siemens} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The NMOS mirror value of \texttt{OTA\_A} is a square-law estimate for the final \SI{2.2}{\micro\meter} width, scaled from the simulated \SI{17.39}{\micro\siemens} of the first \SI{0.9}{\micro\meter} mirror at the same current.
+
+\section{Response at Typical}\label{sec:ln-typ}
+
+\Cref{tab:ln-typ} compares both shapers with tight simulator tolerances. At 10\,\% of full scale the low-noise shaper keeps the timing of the reference: peak time \SI{+0.65}{\percent}, FWHM \SI{-0.32}{\percent}. Its gain is \SI{1.85}{\percent} higher; \cref{sec:why} traces this to the bandwidth of the new OTAs. The full-scale gain sits \SI{0.50}{\percent} below the 10\,\% gain, against \SI{1.75}{\percent} for the reference, and from 10\,\% to full scale the pulse moves \SI{3.9}{\percent} later and \SI{2.7}{\percent} wider, against \SI{7.8}{\percent} and \SI{7.0}{\percent}. The baseline is \SI{-0.77}{\milli\volt}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Step response at Typical, tight tolerances (sim): low-noise shaper against the reference shaper.}
+  \label{tab:ln-typ}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    & Low-noise & Reference & Difference \\
+    \midrule
+    Gain, 10\,\% & \num{0.4782} & \num{0.4695} & \SI{+1.85}{\percent} \\
+    Peak time, 10\,\% & \SI{1.853}{\micro\second} & \SI{1.841}{\micro\second} & \SI{+0.65}{\percent} \\
+    FWHM, 10\,\% & \SI{2.154}{\micro\second} & \SI{2.161}{\micro\second} & \SI{-0.32}{\percent} \\
+    Gain, 100\,\% & \num{0.4758} & \num{0.4613} & \SI{+3.14}{\percent} \\
+    Peak time, 100\,\% & \SI{1.925}{\micro\second} & \SI{1.984}{\micro\second} & \SI{-2.97}{\percent} \\
+    FWHM, 100\,\% & \SI{2.213}{\micro\second} & \SI{2.313}{\micro\second} & \SI{-4.32}{\percent} \\
+    $\varepsilon$, full scale against 10\,\% (\cref{eq:lin}) & \SI{-0.50}{\percent} & \SI{-1.75}{\percent} & \\
+    Baseline & \SI{-0.77}{\milli\volt} & \SI{-1.48}{\milli\volt} & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Corners}\label{sec:ln-corners}
+
+\Cref{tab:ln-corners} gives the response in the nine corners. These runs use the default simulator tolerances, which move the peak times by up to about \SI{40}{\nano\second} and the linearity by up to about \SI{0.3}{\percent} (hand, from the Typical runs at both tolerances). The small-signal gain stays within \SI{-1.3}{\percent} and \SI{+0.8}{\percent} of Typical, and the full-scale gain within \SI{-0.38}{\percent} and \SI{-0.96}{\percent} of the 10\,\% gain (\cref{fig:ln-lin}). The peak time spreads from \SI{1.569}{\micro\second} to \SI{2.430}{\micro\second}, a factor of 1.55 (\cref{fig:ln-peak}).
+
+\begin{table}[ht]
+  \centering
+  \caption{Low-noise shaper in nine corners, default tolerances (sim): full-scale amplitude, peak time and FWHM, 10\,\% gain, linearity and baseline.}
+  \label{tab:ln-corners}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Corner & $A$ (\si{\milli\volt}) & $t_p$ (\si{\micro\second}) & FWHM (\si{\micro\second}) & Gain 10\,\% & $\varepsilon$ & Baseline (\si{\milli\volt}) \\
+    \midrule
+    Typical & 129.0 & 1.926 & 2.216 & 0.4798 & \SI{-0.73}{\percent} & $-0.77$ \\
+    SS 0.95 $-40$ & 129.2 & 1.771 & 1.936 & 0.4816 & \SI{-0.96}{\percent} & $-0.34$ \\
+    SS 0.95 125 & 127.4 & 2.430 & 2.993 & 0.4741 & \SI{-0.74}{\percent} & $-0.41$ \\
+    SS 1.05 $-40$ & 129.4 & 1.696 & 1.889 & 0.4816 & \SI{-0.77}{\percent} & $-0.61$ \\
+    SS 1.05 125 & 127.4 & 2.402 & 2.917 & 0.4735 & \SI{-0.61}{\percent} & $-0.87$ \\
+    FF 0.95 $-40$ & 129.9 & 1.628 & 1.747 & 0.4834 & \SI{-0.77}{\percent} & $-0.71$ \\
+    FF 0.95 125 & 128.0 & 2.255 & 2.668 & 0.4758 & \SI{-0.65}{\percent} & $-1.15$ \\
+    FF 1.05 $-40$ & 130.0 & 1.569 & 1.715 & 0.4830 & \SI{-0.62}{\percent} & $-0.93$ \\
+    FF 1.05 125 & 128.0 & 2.180 & 2.615 & 0.4745 & \SI{-0.38}{\percent} & $-1.48$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_corner_linearity}
+  \caption{Low-noise shaper, full-scale gain against 10\,\% gain in the nine corners, default tolerances (sim, data in \texttt{data/lownoise\_corners.csv}). The reference shaper gives \SI{-1.75}{\percent} at Typical with tight tolerances.}
+  \label{fig:ln-lin}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_corner_peak}
+  \caption{Peak time of the full-scale pulse in the nine corners, both shapers, default tolerances (sim).}
+  \label{fig:ln-peak}
+\end{figure}
+
+\section{Noise}\label{sec:ln-noise}
+
+\Cref{tab:ln-noise} and \cref{fig:ln-noise} compare the output noise of both shapers. The low-noise shaper has 0.61 to 0.64 times the noise of the reference in every corner. Below \SI{1}{\kilo\hertz}, where flicker noise dominates, the ratio is 0.40 to 0.45; above \SI{1}{\kilo\hertz} it is 0.65 to 0.68. With the higher gain, the bench-scale ENC falls to 0.58 to 0.63 times, \ele{109.7} to \ele{155.6}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Output noise, \SI{10}{\hertz} to \SI{10}{\giga\hertz}, and bench-scale ENC (\cref{eq:enc}) of both shapers in nine corners (sim; ENC hand from the sim values).}
+  \label{tab:ln-noise}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    & \multicolumn{3}{c}{Low-noise shaper} & \multicolumn{2}{c}{Reference shaper} & \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-6}
+    Corner & $v_n$ (\si{\micro\volt}) & below / above \SI{1}{\kilo\hertz} & ENC (e$^-$) & $v_n$ (\si{\micro\volt}) & ENC (e$^-$) & $v_n$ ratio \\
+    \midrule
+    Typical & 48.83 & 15.03 / 46.45 & 128.6 & 78.45 & 212.9 & 0.622 \\
+    SS 0.95 $-40$ & 43.12 & 13.66 / 40.90 & 113.4 & 70.34 & 193.9 & 0.613 \\
+    SS 0.95 125 & 58.13 & 19.13 / 54.89 & 155.1 & 92.30 & 250.7 & 0.630 \\
+    SS 1.05 $-40$ & 43.19 & 13.74 / 40.94 & 113.4 & 71.40 & 194.4 & 0.605 \\
+    SS 1.05 125 & 58.34 & 19.26 / 55.06 & 155.6 & 93.76 & 253.5 & 0.622 \\
+    FF 0.95 $-40$ & 41.94 & 12.13 / 40.15 & 109.7 & 66.69 & 181.8 & 0.629 \\
+    FF 0.95 125 & 56.61 & 17.13 / 53.96 & 150.3 & 88.34 & 238.8 & 0.641 \\
+    FF 1.05 $-40$ & 41.98 & 12.19 / 40.17 & 109.7 & 67.09 & 181.2 & 0.626 \\
+    FF 1.05 125 & 56.76 & 17.21 / 54.09 & 150.7 & 89.23 & 240.3 & 0.636 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_corner_noise}
+  \caption{Output noise, \SI{10}{\hertz} to \SI{10}{\giga\hertz}, of both shapers in the nine corners (sim, data in \texttt{data/}).}
+  \label{fig:ln-noise}
+\end{figure}
+
+\subsection{Hand prediction}
+
+\Cref{eq:vn,eq:bk} with the stand-alone input noise of \cref{tab:ota} predict the output noise at Typical. The white density at \SI{1}{\mega\hertz} gives $e_w$, and the flicker density at \SI{1}{\kilo\hertz} (\nVrtHz{153.9} for \texttt{OTA\_A} and \nVrtHz{156.0} for \texttt{OTA\_B}, the total minus the white part) gives $K_k$. \Cref{tab:pred} lists the parts. The sum, \SI{48.86}{\micro\volt}, matches the simulated \SI{48.83}{\micro\volt}. The agreement holds although the \texttt{OTA\_A} densities come from the first NMOS mirror: the final mirror changes the output noise by less than \SI{0.15}{\percent} (sim).
+
+\begin{table}[ht]
+  \centering
+  \caption{Output noise at Typical predicted from the stand-alone OTA noise and the bandwidths of \cref{tab:bk} (hand).}
+  \label{tab:pred}
+  \small
+  \begin{tabular}{lrrrrr}
+    \toprule
+    & OTA1 & OTA2 & OTA3 & OTA4 & Total \\
+    \midrule
+    White part & \SI{11.03}{\micro\volt} & \SI{15.30}{\micro\volt} & \SI{21.39}{\micro\volt} & \SI{31.70}{\micro\volt} & \\
+    Flicker part & \SI{14.83}{\micro\volt} & \SI{15.40}{\micro\volt} & \SI{7.60}{\micro\volt} & \SI{7.35}{\micro\volt} & \\
+    Sum in power & & & & & \SI{48.86}{\micro\volt} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Noise by device}
+
+\Cref{fig:split} sums the 20 largest contributions of the Spectre noise summary per OTA at SS 1.05 125, and \cref{tab:ln-split} compares matching devices. These summaries come from the shaper with the first \texttt{OTA\_A} mirror; the total noise of the final design differs by less than \SI{0.15}{\percent}. Every change works as designed: the pairs of OTA3 and OTA4 keep their thermal noise, because $G_m$ fixes it; the copying transistors of OTA4 fall to 0.49 to 0.62 times; the larger pairs of OTA1 and OTA2 cut their flicker noise to 0.47 times. OTA4 now gives \SI{41}{\percent} of the noise power, and its input pair alone \SI{25}{\percent}. If only the thermal noise of the four input pairs remained, the output noise would be about \SI{38}{\micro\volt} at SS 1.05 125 (hand): the floor within the design rules.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_noise_split}
+  \caption{Output noise per OTA at SS 1.05 125, root sum of squares of the 20 largest device contributions (sim, noise summary; low-noise shaper with the first \texttt{OTA\_A} mirror).}
+  \label{fig:split}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \caption{Matching noise contributions at the output in \si{\micro\volt} rms, low-noise (LN) against reference (Ref) shaper, and their ratio LN/Ref (sim, noise summary). PMOS, NMOS and flicker rows give one device; a range spans the devices of that kind.}
+  \label{tab:ln-split}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lllllll}
+    \toprule
+    & \multicolumn{3}{c}{SS 1.05 125} & \multicolumn{3}{c}{SS 0.95 $-40$} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Contribution & LN & Ref & LN/Ref & LN & Ref & LN/Ref \\
+    \midrule
+    OTA4 pair, thermal & 20.7 & 21.0 & 0.99 & 14.6 & 15.5 & 0.94 \\
+    OTA3 pair, thermal & 14.1 & 14.2 & 1.00 & 10.0 & 10.5 & 0.95 \\
+    OTA4 PMOS, thermal & 9.1 to 9.7 & 18.5 to 18.8 & 0.49 to 0.52 & 7.0 to 7.2 & 13.2 to 13.4 & 0.53 to 0.54 \\
+    OTA4 NMOS, thermal & 10.0 to 10.1 & 16.2 to 16.3 & 0.62 & 8.0 to 8.1 & 12.2 to 12.3 & 0.65 \\
+    OTA1, OTA2 pair, flicker & 7.6 to 7.9 & 16.2 to 16.9 & 0.47 & 6.2 to 6.4 & 13.5 to 14.0 & 0.46 \\
+    OTA2 NMOS, flicker & 7.6 & 13.9 to 14.2 & 0.54 & 5.9 & 11.6 to 11.7 & 0.50 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Monte Carlo}\label{sec:mc}
+
+A Monte Carlo run with 200 samples of device mismatch at Typical gives the spreads of \cref{tab:mc} (default tolerances). \Cref{fig:mc} shows four of the histograms; the plot folder holds all of them.
+
+\begin{table}[ht]
+  \centering
+  \caption{Monte Carlo, mismatch only, 200 samples, Typical (sim).}
+  \label{tab:mc}
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Output & Mean & $\sigma$ & $\sigma$/mean \\
+    \midrule
+    Baseline & \SI{-0.812}{\milli\volt} & \SI{3.494}{\milli\volt} & \\
+    Amplitude, 10\,\% & \SI{12.948}{\milli\volt} & \SI{64.5}{\micro\volt} & \SI{0.50}{\percent} \\
+    Amplitude, 100\,\% & \SI{128.83}{\milli\volt} & \SI{709}{\micro\volt} & \SI{0.55}{\percent} \\
+    Gain, 10\,\% & \num{0.47815} & \num{0.00238} & \SI{0.50}{\percent} \\
+    Gain, 100\,\% & \num{0.47575} & \num{0.00262} & \SI{0.55}{\percent} \\
+    Tail current of OTA1 (four units) & \SI{13.512}{\micro\ampere} & \SI{151}{\nano\ampere} & \SI{1.12}{\percent} \\
+    Tail current of OTA4 (two units) & \SI{6.899}{\micro\ampere} & \SI{137}{\nano\ampere} & \SI{1.98}{\percent} \\
+    Tail current of OTA3 (two units) & \SI{6.898}{\micro\ampere} & \SI{136}{\nano\ampere} & \SI{1.97}{\percent} \\
+    Power & \SI{239.1}{\micro\watt} & \SI{2.50}{\micro\watt} & \SI{1.04}{\percent} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{mc_base}\caption{Baseline}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{mc_gain}\caption{Gain, 10\,\% step}\end{subfigure}
+  \\[2mm]
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{mc_tail_ota4}\caption{Tail current of OTA4}\end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{mc_power}\caption{Power}\end{subfigure}
+  \caption{Monte Carlo histograms, 200 samples of mismatch at Typical (sim).}
+  \label{fig:mc}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Gain.} The gain spreads by \SI{0.50}{\percent} ($\sigma$). A per-channel gain calibration removes it. The mean linearity, from the two mean gains, is \SI{-0.50}{\percent}, as in the nominal run with tight tolerances.
+  \item \textbf{Tail currents.} The four-unit tails spread by \SI{1.1}{\percent} and the two-unit tails by \SI{2.0}{\percent}. Since $G_m$ of a pair grows with about the square root of $I_b$, each time constant spreads by less than \SI{1}{\percent} (hand).
+  \item \textbf{Baseline.} The baseline spreads by \SI{3.49}{\milli\volt} ($\sigma$), $\pm\SI{10.5}{\milli\volt}$ at $3\sigma$. By \cref{eq:base} the random offsets of OTA1 and OTA2 add at the output, about \SI{2.5}{\milli\volt} each if equal (hand). This is large next to the pulse of a small event, so the readout must measure each pulse height against its own baseline, as the bench does, or trim its threshold per channel. Larger pair and mirror areas in \texttt{OTA\_A} would lower the offset \cite[p.~915]{pelgrom1998}, at the cost of OTA bandwidth.
+\end{itemize}
+
+\section{Power}\label{sec:ln-power}
+
+\Cref{eq:power} with the simulated tail currents gives $\SI{2.5}{\volt} \times (2 \times 2 \times \SI{13.51}{\micro\ampere} + 2 \times 2 \times \SI{6.90}{\micro\ampere} + \SI{14}{\micro\ampere}) = \SI{239.1}{\micro\watt}$ (hand). The Monte Carlo mean of the simulated supply power is \SI{239.1}{\micro\watt}. The reference shaper draws \SI{332}{\micro\watt} (hand, from its operating point), so the low-noise shaper uses \SI{72}{\percent} of its power.

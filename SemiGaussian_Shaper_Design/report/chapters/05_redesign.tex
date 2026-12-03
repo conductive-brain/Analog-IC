@@ -1,0 +1,85 @@
+\chapter{Redesign method}\label{ch:redesign}
+
+The rules of \cref{ch:intro} leave two free choices per OTA: the tail current $I_b$ and the transistor sizes. \Cref{ch:ref} named the levers: lower the $g_m$ of the copying transistors, enlarge the input pairs of OTA1 and OTA2, and saturate the tails. This chapter turns them into sizes.
+
+\section{Two OTA cells}\label{sec:twocells}
+
+\Cref{tab:bk} splits the four OTAs into two groups. OTA1 and OTA2 carry flicker weights of 9.3 to 10 and see the largest signals, up to about \SI{235}{\milli\volt} at full scale (hand). OTA3 and OTA4 carry white bandwidths of \SI{0.68}{\mega\hertz} and \SI{1.49}{\mega\hertz} and see at most about \SI{66}{\milli\volt} (hand). The low-noise shaper therefore uses two cells:
+\begin{itemize}
+  \item \texttt{OTA\_A} for OTA1 and OTA2: $I_b = \SI{14}{\micro\ampere}$, as in the reference, so that the pair keeps a wide linear range (\cref{eq:vstar}); a large input pair for low flicker noise; copying transistors with a low $g_m/I_D$.
+  \item \texttt{OTA\_B} for OTA3 and OTA4: $I_b = \SI{7}{\micro\ampere}$; the pair moves toward weak inversion to keep $G_m$ at half the current; the copying transistors drop their $g_m$ with the current and with a low $g_m/I_D$.
+\end{itemize}
+One cell for all four positions was the alternative. With the stand-alone OTA noise of \cref{ch:ota}, two cells predict 0.64 times the output noise of the reference at SS 1.05 125 and one cell 0.69 times, and two cells draw about \SI{70}{\micro\watt} less (hand).
+
+\section{Sizing from simulated current density}\label{sec:sizing}
+
+Every device of the OTA carries $I_b/2$ at balance, and the input transistor has $g_{m1} \approx G_m$. The pair therefore needs (derived here)
+\begin{equation}
+  \left( \frac{g_m}{I_D} \right)_1 = \frac{2\, G_m}{I_b}
+  \label{eq:gmid1}
+\end{equation}
+which gives \SI{6.69}{\siemens\per\ampere} for \texttt{OTA\_A} and \SI{13.4}{\siemens\per\ampere} for \texttt{OTA\_B} at $G_m = \SI{46.83}{\micro\siemens}$. A DC sweep of single \texttt{nch\_25\_mac} and \texttt{pch\_25\_mac} devices at several channel lengths gives, for each length, the drain current per square $J = I_D/(W/L)$ as a function of $g_m/I_D$. The width then follows from the chosen $g_m/I_D$ and length:
+\begin{equation}
+  W = L \, \frac{I_D}{J\!\left( g_m/I_D ,\, L \right)}
+  \label{eq:width}
+\end{equation}
+The report uses this lookup in place of a fitted transistor model, because one fitted slope factor misses the simulated curves at high current density. For the copying transistors, equal currents turn the noise ratios of \cref{eq:ew,eq:ef} into ratios of $g_m/I_D$ (derived here):
+\begin{equation}
+  \frac{g_{mx}}{g_{m1}} = \frac{(g_m/I_D)_x}{(g_m/I_D)_1}
+  \label{eq:ratio}
+\end{equation}
+A copying transistor at a low $g_m/I_D$, deep in strong inversion, adds little thermal noise. The price is a larger gate-source voltage: the PMOS diode and the NMOS diode of the $V_{inn}$ path sit in series between the rails, and both need room to stay saturated (\cref{sec:headroom}). Long channels give the low $g_m/I_D$ at a moderate width and keep the mirror flicker noise down.
+
+\Cref{tab:design} lists the choices. The input pair of \texttt{OTA\_A} has 4.1 times the gate area of the reference pair ($\SI{4.12}{\micro\meter} \times \SI{4}{\micro\meter}$ against $\SI{2}{\micro\meter} \times \SI{2}{\micro\meter}$), which cuts its flicker noise power to about 0.24 times by \cref{eq:flicker} (hand). The pair of \texttt{OTA\_B} at \SI{7}{\micro\ampere} needs a wide, short device; its linear range $V^* = I_b/g_{m1}$ halves to about \SI{0.15}{\volt}, still twice the largest input of OTA3 and OTA4.
+
+\begin{table}[ht]
+  \centering
+  \caption{Design choices. $g_m/I_D$ from the simulated operating point in the shaper at Typical; the NMOS mirror of \texttt{OTA\_A} is a hand value (\cref{tab:op-ln}).}
+  \label{tab:design}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    & Reference \texttt{OTA} & \texttt{OTA\_A} & \texttt{OTA\_B} \\
+    \midrule
+    $I_b$ & \SI{14.37}{\micro\ampere} & \SI{14}{\micro\ampere} & \SI{7}{\micro\ampere} \\
+    Pair $g_m/I_D$ & \SI{6.56}{\siemens\per\ampere} & \SI{6.91}{\siemens\per\ampere} & \SI{13.9}{\siemens\per\ampere} \\
+    PMOS mirror $g_m/I_D$ & \SI{4.15}{\siemens\per\ampere} & \SI{2.44}{\siemens\per\ampere} & \SI{2.50}{\siemens\per\ampere} \\
+    NMOS mirror $g_m/I_D$ & \SI{4.08}{\siemens\per\ampere} & about \SI{4.0}{\siemens\per\ampere} (hand) & \SI{3.52}{\siemens\per\ampere} \\
+    Pair gate area & \SI{4}{\micro\meter\squared} & \SI{16.5}{\micro\meter\squared} & \SI{12}{\micro\meter\squared} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The pair widths received one trim each after the first stand-alone run (\cref{ch:ota}): \texttt{OTA\_A} from \SI{2.03}{\micro\meter} to \SI{2.06}{\micro\meter} per finger and \texttt{OTA\_B} from \SI{2.8}{\micro\meter} to \SI{3.0}{\micro\meter} per finger, to bring both $G_m$ to the \SI{46.83}{\micro\siemens} of the reference OTA.
+
+\section{Bias block with saturated tails}\label{sec:newbias}
+
+The new bias block builds every transistor from one unit cell (\cref{sec:bias}), so the tail currents follow from the number of units: \SI{14}{\micro\ampere} for four units and \SI{7}{\micro\ampere} for two, from a \SI{14}{\micro\ampere} reference. All tail transistors stay in saturation in the nine corners (sim). Their output conductance makes $I_b$ follow the tail-node voltage by \SI{1.8}{\percent} per \SI{100}{\milli\volt} in \texttt{OTA\_A}, against \SI{16}{\percent} per \SI{100}{\milli\volt} for the triode tails of the reference (hand, from the simulated $g_{ds}$). The tails sit at a lower drain voltage than the diode, so they deliver \SI{13.51}{\micro\ampere} (\SI{-3.5}{\percent}) and \SI{6.90}{\micro\ampere} (\SI{-1.4}{\percent}) at Typical (sim). In the shaper the OTA transconductances therefore come out at \SI{46.05}{\micro\siemens} and \SI{46.47}{\micro\siemens} (hand, \cref{eq:gm}), \SI{1.7}{\percent} and \SI{0.8}{\percent} below the reference OTA. \Cref{sec:why} shows how this and the OTA bandwidth together set the pulse.
+
+\section{Headroom of the NMOS mirror in \texorpdfstring{\texttt{OTA\_A}}{OTA\_A}}\label{sec:headroom}
+
+The first version of \texttt{OTA\_A} had an NMOS mirror of \SI{0.9}{\micro\meter} by \SI{6}{\micro\meter}. In the corner SS 0.95 125 its full-scale gain fell \SI{5.21}{\percent} below its 10\,\% gain, and the baseline moved to \SI{+2.46}{\milli\volt} (sim). The cause is the stack of the PMOS output M6 and the NMOS diode M2 in the $V_{inn}$ path: the drain-source voltage of M6 equals the supply minus the gate-source voltage of M2. The narrow M2 needs a large gate-source voltage, which grows at slow devices and high temperature, while the supply is lowest at VDDA 0.95. During a full-scale pulse the current in this branch rises, the gate-source voltage of M2 rises with it, and M6 leaves saturation: one polarity of the OTA output current clips. A wider M2 needs less gate-source voltage at the same current and leaves room for M6.
+
+\Cref{tab:wsweep} shows the width sweep of M2 and M3 at a fixed length of \SI{6}{\micro\meter}. From \SI{1.8}{\micro\meter} the SS 0.95 125 corner reaches the linearity of Typical, and its baseline returns near zero. The final cell uses \SI{2.2}{\micro\meter}, one step above the knee, for extra room in that corner; the output noise changes by less than \SI{0.15}{\percent} (sim).
+
+\begin{table}[ht]
+  \centering
+  \caption{Width of the \texttt{OTA\_A} NMOS mirror M2 and M3 ($L = \SI{6}{\micro\meter}$): 10\,\% gain, full-scale gain against 10\,\% gain (\cref{eq:lin}) and output baseline (sim, default simulator tolerances).}
+  \label{tab:wsweep}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    & \multicolumn{3}{c}{Typical} & \multicolumn{3}{c}{SS 0.95 125} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Width & Gain & $\varepsilon$ & Baseline & Gain & $\varepsilon$ & Baseline \\
+    \midrule
+    \SI{0.9}{\micro\meter} & 0.4783 & \SI{-0.79}{\percent} & \SI{+0.14}{\milli\volt} & 0.4706 & \SI{-5.21}{\percent} & \SI{+2.46}{\milli\volt} \\
+    \SI{1.4}{\micro\meter} & 0.4794 & \SI{-0.79}{\percent} & \SI{-0.33}{\milli\volt} & 0.4736 & \SI{-1.37}{\percent} & \SI{+0.56}{\milli\volt} \\
+    \SI{1.8}{\micro\meter} & 0.4796 & \SI{-0.73}{\percent} & \SI{-0.58}{\milli\volt} & 0.4733 & \SI{-0.72}{\percent} & \SI{-0.02}{\milli\volt} \\
+    \SI{2.2}{\micro\meter} (final) & 0.4798 & \SI{-0.73}{\percent} & \SI{-0.77}{\milli\volt} & 0.4741 & \SI{-0.74}{\percent} & \SI{-0.41}{\milli\volt} \\
+    \SI{2.6}{\micro\meter} & 0.4796 & \SI{-0.67}{\percent} & \SI{-0.93}{\milli\volt} & 0.4738 & \SI{-0.59}{\percent} & \SI{-0.69}{\milli\volt} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The width does not change the Typical linearity, which stays near \SI{-0.7}{\percent} at default tolerances and reaches \SI{-0.50}{\percent} with tight tolerances (\cref{sec:ln-typ}). The Typical baseline moves negative with width, because the wider diode M2 sits at a lower drain voltage than its copy M3.

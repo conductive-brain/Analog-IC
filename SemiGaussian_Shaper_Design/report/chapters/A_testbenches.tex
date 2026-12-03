@@ -1,0 +1,19 @@
+\chapter{Test benches}\label{app:tb}
+
+Every bench uses $\VDD = 1.25\,\mathrm{V} \times \mathrm{VDDA}$ and $\VSS = -1.25\,\mathrm{V} \times \mathrm{VDDA}$ from ideal sources, with VDDA = 1 at Typical.
+
+\section{Shaper bench}\label{sec:tb-shaper}
+
+\begin{itemize}
+  \item \textbf{Circuit.} The shaper cell, reference or low-noise, with $C_8$ from the input net to the shaper input, and $C_1$, $C_2$, $C_3$ on the three integrator outputs, as in \cref{fig:block}. An ideal DC current source gives $I_{\mathrm{bias}}$: \SI{17.5}{\micro\ampere} for the reference shaper and \SI{14}{\micro\ampere} for the low-noise shaper.
+  \item \textbf{Input.} A pulse voltage source from the input net to ground stands for the CSA output: from \SI{0}{\volt} to $V_{\mathrm{step}}$, delay \SI{10}{\micro\second}, rise and fall \SI{330}{\nano\second}, width \SI{1}{\milli\second}, period \SI{2}{\milli\second}. $V_{\mathrm{step}}$ is a design variable: \SI{-2.708}{\milli\volt}, \SI{-27.08}{\milli\volt} or \SI{-270.8}{\milli\volt}. The source is noiseless and has zero output resistance.
+  \item \textbf{Outputs.} Baseline: $\Vout$ at \SI{9.9}{\micro\second}. Amplitude $A$: baseline minus the minimum of $\Vout$ between \SI{10}{\micro\second} and \SI{30}{\micro\second}. Gain: $A/|V_{\mathrm{step}}|$. Peak time: time of that minimum minus \SI{10}{\micro\second}. FWHM: time between the falling and the rising crossings of the level halfway between the baseline and the minimum. Noise: the rms output noise integrated from \SI{10}{\hertz} to \SI{10}{\giga\hertz}, \SI{10}{\hertz} to \SI{1}{\kilo\hertz}, and \SI{1}{\kilo\hertz} to \SI{10}{\giga\hertz}. Monte Carlo adds the tail currents and the supply power.
+  \item \textbf{Runs.} DC operating point at Typical; transient with the three steps at Typical, with default and with tight tolerances; transient and noise at full scale in the nine corners (reference); transient at 10\,\% and full scale with noise in the nine corners (low-noise); the NMOS width sweep of \cref{sec:headroom} at Typical and SS 0.95 125; Monte Carlo at Typical.
+\end{itemize}
+
+\section{OTA bench}\label{sec:tb-ota}
+
+\begin{itemize}
+  \item \textbf{Circuit.} \texttt{OTA\_A} and \texttt{OTA\_B} side by side. One voltage source drives both non-inverting inputs, with a DC value for the sweep and an AC magnitude of one for the AC and noise analyses; both inverting inputs sit at ground. A \SI{0}{\volt} source holds each output at ground and measures its current. Ideal current sources give $I_b = \SI{14}{\micro\ampere}$ and \SI{7}{\micro\ampere}. With the inverting input at ground the input common mode moves with half the signal, as in OTA1 of the shaper.
+  \item \textbf{Outputs.} $G_m$: magnitude of the output current at \SI{1}{\kilo\hertz}. Bandwidth: $-\SI{3}{\decibel}$ frequency of that current. Phase at \SI{1}{\mega\hertz}. Offset: the DC output current at zero input, divided by $G_m$. Compression: \cref{eq:comp} at $\pm 50$, $\pm 100$ and $\pm\SI{240}{\milli\volt}$, with $G_m$ from the slope at zero. Input-referred noise density at \SI{10}{\hertz}, \SI{1}{\kilo\hertz} and \SI{1}{\mega\hertz}, with the device split from the noise summary.
+\end{itemize}
