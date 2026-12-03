@@ -6,20 +6,29 @@ Both op-amps run from $\VDD = \SI{2.5}{\volt}$ and $\VSS = \SI{0}{\volt}$ and us
 
 \begin{table}[ht]
   \centering
-  \caption{Final device sizes. Total $W/L$ in \si{\micro\meter}, with finger width $\times$ fingers $\times$ multiplier in brackets. Source: the Cadence schematics, saved in \texttt{Plots\_Opamp\_A/00\_circuit} and \texttt{Plots\_Opamp\_B/00\_circuit}; drawn in \cref{fig:schA,fig:schB}.}
+  \caption{Final device sizes. Source: the Cadence schematics, saved in \texttt{Plots\_Opamp\_A/00\_circuit} and \texttt{Plots\_Opamp\_B/00\_circuit}; drawn in \cref{fig:schA,fig:schB}.}
   \label{tab:sizes}
   \small
-  \begin{tabular}{lp{0.36\textwidth}p{0.42\textwidth}}
+  \begin{tabular}{l l >{\raggedright\arraybackslash}p{3.3cm} l >{\raggedright\arraybackslash}p{3.3cm}}
     \toprule
-    Device & Op-amp A & Op-amp B \\
+     & \multicolumn{2}{c}{Op-amp A} & \multicolumn{2}{c}{Op-amp B} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    Device & $W/L$ & finger $W$ $\times$ fingers\newline $\times$ multiplier & $W/L$ & finger $W$ $\times$ fingers\newline $\times$ multiplier \\
     \midrule
-    M1, M2 & 100/2 \;(12.5 $\times$ 2 $\times$ 4) & 100/2 \;(12.5 $\times$ 2 $\times$ 4) \\
-    M3, M4 & 900/0.56 \;(25 $\times$ 4 $\times$ 9) & 50/1 \;(12.5 $\times$ 2 $\times$ 2) \\
-    M5 & 800/0.28 \;(100 $\times$ 4 $\times$ 2), NMOS & 500/1 \;(12.5 $\times$ 2 $\times$ 20), PMOS \\
-    M6 & 25/2 \;(12.5 $\times$ 2 $\times$ 1) & 25/2 \;(12.5 $\times$ 2 $\times$ 1) \\
-    M7 & 50/2 \;(12.5 $\times$ 2 $\times$ 2) & 50/2 \;(12.5 $\times$ 2 $\times$ 2) \\
-    M8 & 250/2 \;(12.5 $\times$ 2 $\times$ 10) & 250/2 \;(12.5 $\times$ 2 $\times$ 10) \\
-    Compensation & $C_c$ from node 4 to ground & $R_z = \SI{157.3}{\ohm}$ in series with $C_c = \SI{2.745}{\pico\farad}$, node 4 to output \\
+    M1, M2 & \SI{100}{\micro\meter}/\SI{2}{\micro\meter} & \SI{12.5}{\micro\meter} $\times$ 2 $\times$ 4 & \SI{100}{\micro\meter}/\SI{2}{\micro\meter} & \SI{12.5}{\micro\meter} $\times$ 2 $\times$ 4 \\
+    M3, M4 & \SI{900}{\micro\meter}/\SI{0.56}{\micro\meter} & \SI{25}{\micro\meter} $\times$ 4 $\times$ 9 & \SI{50}{\micro\meter}/\SI{1}{\micro\meter} & \SI{12.5}{\micro\meter} $\times$ 2 $\times$ 2 \\
+    M5 & \SI{800}{\micro\meter}/\SI{0.28}{\micro\meter} & \SI{100}{\micro\meter} $\times$ 4 $\times$ 2 & \SI{500}{\micro\meter}/\SI{1}{\micro\meter} & \SI{12.5}{\micro\meter} $\times$ 2 $\times$ 20 \\
+    M6 & \SI{25}{\micro\meter}/\SI{2}{\micro\meter} & \SI{12.5}{\micro\meter} $\times$ 2 $\times$ 1 & \SI{25}{\micro\meter}/\SI{2}{\micro\meter} & \SI{12.5}{\micro\meter} $\times$ 2 $\times$ 1 \\
+    M7 & \SI{50}{\micro\meter}/\SI{2}{\micro\meter} & \SI{12.5}{\micro\meter} $\times$ 2 $\times$ 2 & \SI{50}{\micro\meter}/\SI{2}{\micro\meter} & \SI{12.5}{\micro\meter} $\times$ 2 $\times$ 2 \\
+    M8 & \SI{250}{\micro\meter}/\SI{2}{\micro\meter} & \SI{12.5}{\micro\meter} $\times$ 2 $\times$ 10 & \SI{250}{\micro\meter}/\SI{2}{\micro\meter} & \SI{12.5}{\micro\meter} $\times$ 2 $\times$ 10 \\
+    \midrule
+    \addlinespace[2pt]
+    M5 type & \multicolumn{2}{l}{NMOS source follower} & \multicolumn{2}{l}{PMOS common source} \\
+    \addlinespace[5pt]
+    Compensation & \multicolumn{2}{l}{$C_c$ from node 4 to ground} & \multicolumn{2}{l}{$R_z$ and $C_c$ in series, node 4 to output} \\
+    \addlinespace[5pt]
+    Values & \multicolumn{2}{l}{$C_c$ swept, \cref{tab:opa-cc}} & \multicolumn{2}{l}{$R_z = \SI{157.3}{\ohm}$, $C_c = \SI{2.745}{\pico\farad}$} \\
+    \addlinespace[2pt]
     \bottomrule
   \end{tabular}
 \end{table}
