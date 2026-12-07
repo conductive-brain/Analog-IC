@@ -1,0 +1,66 @@
+\chapter{Conclusions and next steps}
+\label{ch:conclusions}
+
+\section{Conclusions}
+
+Version 1 moved the reference design to the \SI{2.5}{\volt} devices of the \SI{65}{\nano\meter} process at $\pm\SI{1.25}{\volt}$ and reached \SI{44}{\percent} of the ideal conversion gain on a first test charge. Four changes took version 2 to \SI{99.0}{\percent}, \SI{4.95}{\milli\volt\per\femto\coulomb} (sim) on \SI{97.8}{\micro\watt}: a separate reference for the follower's current source, the follower's bulk on its source, hole collection, and a feedback resistance 34.6 times larger.
+
+The hand model, built from the operating point, matches the simulated conversion gain, predicts the recovery after a full-scale event within \SI{0.3}{\percent} and the unity-gain frequency at \SI{10}{\pico\farad} within \SI{0.5}{\percent}. It places the white noise \SI{16}{\percent} below the simulation. The loop gain between \SI{2}{\kilo\hertz} and \SI{50}{\kilo\hertz} is the largest gap between the two.
+
+At $C_d = \SI{2}{\pico\farad}$ the ENC of \ele{172} (hand, from the simulated noise) meets the specification of 300 electrons; at \SI{10}{\pico\farad} the \ele{572} miss it at a peaking time of \SI{1.1}{\micro\second}. The phase margin stays at or above \SI{76.3}{\degree} from 2 to \SI{10}{\pico\farad} and spreads by \SI{0.3}{\percent} over the Monte Carlo runs. The feedback resistance spreads by \SI{4.4}{\percent} and changes by a factor of 1.99 from \SIrange{-40}{60}{\celsius}; the recovery stays within the \SI{1}{\milli\second} between events at every temperature.
+
+\section{Next revision of the follower bias}
+\label{sec:next}
+
+In the readout chain the follower drives the input of the shaper, not a \SI{1}{\pico\farad} capacitor. A simulation of the CSA with the shaper (a separate project, not part of this report) gave a chain gain of \SI{1.86}{\milli\volt\per\femto\coulomb} with the follower bias of this report and \SI{2.04}{\milli\volt\per\femto\coulomb} with a stronger follower current. The next revision doubles the reference current of M12 to \SI{2}{\micro\ampere} and doubles the width of M9. In the chain simulation M9 then carries \SI{18.59}{\micro\ampere} instead of \SI{4.67}{\micro\ampere}. The upward slew limit at \SI{1}{\pico\farad} rises from \SI{4.67}{\volt\per\micro\second} to \SI{18.59}{\volt\per\micro\second}, and the power from \SI{97.8}{\micro\watt} to \SI{135.1}{\micro\watt} (hand, $I_{\mathrm{VDD}} = \SI{54.04}{\micro\ampere}$). The operating point and the STB analysis of this revision have not run yet. Everything else in this report describes version 2 as simulated.
+
+\section{Proposed improvements}
+\label{sec:improve}
+
+\Cref{tab:improve} lists changes that the hand model supports. No simulation has tested them yet.
+
+\begin{table}[ht]
+  \centering
+  \caption{Proposed changes (hand). ENC at $T_S = \SI{1.1}{\micro\second}$, $C_d = \SI{2}{\pico\farad}$.}
+  \label{tab:improve}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
+    \toprule
+    Change & Effect & Cost \\
+    \midrule
+    M6 four times wider at four times the current (\SI{20}{\micro\ampere}) &
+    $g_{m6}$ four times higher, same gate voltage, mirrors unchanged. M6 term of $S$ from 276.9 to \SI{69.2}{\micro\siemens}; $e_n$ from 8.708 to \nVrtHz{7.74}; series white ENC from 137.8 to \ele{122.5}. Lower flicker noise from the larger M6 (not quantified) &
+    \SI{15}{\micro\ampere}, \SI{37.5}{\micro\watt} at \SI{2.5}{\volt}. M6 is a bias reference; several channels can share it \\
+    $R_f$ to \SI{100}{\mega\ohm} through $V_{b1}$ &
+    ENC of $R_f$ from 93.0 to \ele{60.7}; $\eta$ from 0.981 to 0.992 &
+    $I_{\mathrm{sat}}$ falls to \SI{0.26}{\nano\ampere}: slower recovery and a lower leakage limit \\
+    Both changes &
+    ENC from 172.0 to \ele{143.6} with the 1/f term unchanged &
+    as above \\
+    Three reset devices in series &
+    Each device sees a third of the swing, so the chain stays resistive up to about $3 \times 4U_T = \SI{310}{\milli\volt}$, which covers the full-scale swing; three times the resistance at the same $V_{b1}$ &
+    Two more devices; internal nodes need short routing \\
+    M11 with twice its width and length &
+    Same $R_f$; mismatch part of the $R_f$ spread halved, to \SI{2.2}{\percent} at most \cite{pelgrom1998} &
+    Area \\
+    Wider M10 if the load grows &
+    Keeps the output pole ($g_{m10}/2\pi C_L = \SI{12.47}{\mega\hertz}$ at \SI{1}{\pico\farad}) near $f_u$ &
+    Capacitance at X \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Open items}
+\label{sec:open}
+
+These differences between hand and simulation remain open. Each has a check that would settle it.
+
+\begin{enumerate}
+  \item \textbf{Loop gain between \SI{300}{\hertz} and \SI{100}{\kilo\hertz}} (\cref{sec:stb}). The simulated first pole sits near \SI{360}{\hertz} and the mid-band loop gain near \SI{44}{\deci\bel}; the hand model gives \SI{1.36}{\kilo\hertz} and \SI{55.1}{\deci\bel}. Above \SI{100}{\kilo\hertz} the two agree. With $R_f = \SI{42.57}{\mega\ohm}$ a pole at \SI{360}{\hertz} would need about \SI{10}{\pico\farad} at the input, but TB-10 measured \SI{2.4}{\pico\farad}. Check: rerun the STB analysis with M11 replaced by ideal resistors of two values. If the pole moves with the resistor, the feedback path sets it; if not, the amplifier does.
+  \item \textbf{Noise of the MOS reset} (\cref{sec:noise-sim}). M11 shows \SI{55}{\percent} of $4kT/R_f$ on the low-frequency plateau and \SI{82}{\percent} of $kT/\Cf$ when integrated. Check: a noise run with only M11 noisy, comparing its current density with $4kTg_{ds}$ across frequency.
+  \item \textbf{White noise and noise gain}. The hand $e_n$ is \SI{16}{\percent} below the simulation, and the simulated noise gain is 5 to \SI{10}{\percent} below 11. Check: a spot noise summary at \SI{4.786}{\mega\hertz}, device by device against \cref{eq:s}.
+  \item \textbf{Interface to the shaper}. The ENC here assumes a CR-(RC)$^3$ shaper with equal time constants. The shaper that follows this CSA in the readout chain places its high-pass corner at \SI{100}{\hertz}, a factor of 187 below the $R_f$ corner of \SI{18.7}{\kilo\hertz}. That shaper passes the whole $R_f$ plateau, and the $R_f$ noise then approaches its integrated value of \cref{eq:ktc}, $\sqrt{kT\Cf}/q = \ele{180}$ (hand, an upper bound), whatever $R_f$ is. A matched differentiator gives \ele{93.0}. A noise simulation of the CSA and the shaper together settles the real value; until then, raising $R_f$ alone brings no gain in that chain.
+  \item \textbf{Not yet simulated}: a linearity sweep from small charges to full scale (the reference measured $< \SI{0.57}{\percent}$, Table~6.3 of \cite{noulis2009}); a DC sweep of the leakage up to and beyond $I_{\mathrm{sat}}$; process, supply and temperature corners for the headroom of M8 and M9 and for the phase margin; a Monte Carlo run of the conversion gain with the tolerance of $\Cf$; a mismatch-only Monte Carlo run of $R_f$; the power-supply rejection.
+\end{enumerate}
+
+Part 2 will cover the layout, DRC and LVS, parasitic extraction and the post-layout simulations.

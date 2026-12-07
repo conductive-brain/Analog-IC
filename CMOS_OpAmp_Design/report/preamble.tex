@@ -1,0 +1,47 @@
+% Shared preamble for the op-amp reports
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{per-mode=symbol, range-phrase={ to }}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{xcolor}
+\usepackage[american]{circuitikz}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{references.bib}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=green!40!black,
+  urlcolor=blue!60!black
+}
+% No PDF metadata: no info dictionary, no trailer ID, no pdfTeX keys
+\pdfomitinfodict=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\usepackage[nameinlink,capitalise]{cleveref}
+
+% Notation helpers
+\newcommand{\gm}[1]{g_{m#1}}
+\newcommand{\gds}[1]{g_{ds#1}}
+\newcommand{\gmb}[1]{g_{mb#1}}
+\newcommand{\rds}[1]{r_{ds#1}}
+\newcommand{\Vth}{V_{\mathrm{th}}}
+\newcommand{\VDD}{V_{\mathrm{DD}}}
+\newcommand{\VSS}{V_{\mathrm{SS}}}
+\newcommand{\Vout}{V_{\mathrm{out}}}
+\newcommand{\Cc}{C_{c}}
+\newcommand{\CL}{C_{L}}
+\newcommand{\Rz}{R_{z}}
+\newcommand{\fUGB}{f_{\mathrm{UGB}}}

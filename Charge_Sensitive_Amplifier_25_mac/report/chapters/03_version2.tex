@@ -1,0 +1,85 @@
+\chapter{Version 2: changes and final circuit}
+\label{ch:v2}
+
+\section{Changes from version 1}
+\label{sec:changes}
+
+\Cref{tab:changes} lists the four changes of version 2 and their effect. The paragraphs below give the reasons.
+
+\begin{table}[ht]
+  \centering
+  \caption{Changes from version 1 to version 2.}
+  \label{tab:changes}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Item & Version 1 & Version 2 & Effect \\
+    \midrule
+    Gate of M9 & pbias, shared with M6, M7, M8 & own diode M12 at \SI{1}{\micro\ampere} & $g_{ds9}$ from \SI{1.351}{\micro\siemens} to \SI{202.6}{\nano\siemens} (sim); follower gain from 0.981 to 0.995 (hand) \\
+    Bulk of M10 & $\VDD$ & its own source & output on the same stimulus from \SI{30.8}{} to \SI{37.2}{\milli\volt} (sim); $g_{mb}/g_m \approx 0.2$ (hand) \\
+    Signal direction & output rises & output falls & the swing uses the headroom of node X instead of that of M9 \\
+    Feedback resistance & \SI{1.23}{\mega\ohm}, $\tau_f \approx \SI{245}{\nano\second}$ & \SI{42}{\mega\ohm}, $\tau_f = \SI{8.5}{\micro\second}$ & $\eta$ at \SI{330}{\nano\second} from 0.375 to 0.981 (hand); parallel noise power density 34.6 times lower (hand) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{A separate reference for M9.} In a mirror whose outputs share one gate voltage, every output transistor runs at the same current density. Widening M9 raises its current at the same gate drive and does not move it away from the edge of saturation. A larger bias current raises the gate drive and the input level together and makes the problem worse. Version 2 gives M9 its own diode, M12, at \SI{1}{\micro\ampere}. M12 sets a lower gate drive for M9 alone: the gate of M9 moves from pbias, \SI{184}{\milli\volt}, to \SI{449.8}{\milli\volt} (sim). $g_{ds9}$ falls by a factor of 6.7, and the follower gain of \cref{eq:afol} rises from 0.981 to 0.995 (hand). The fix costs one transistor, a \SI{1}{\micro\ampere} reference and \SI{2.5}{\micro\watt}.
+
+\paragraph{Bulk of the follower on its source.} With the bulk of M10 on a fixed rail, the source of M10 is the output and moves with the signal. The body transconductance then enters the follower gain:
+\begin{equation}
+  \Afol = \frac{g_{m10}}{g_{m10} + g_{mb10} + g_{ds10} + g_{ds9}} .
+  \label{eq:afol-mb}
+\end{equation}
+Tying the bulk to the source removes $g_{mb10}$. On the same stimulus the output rose from \SI{30.8}{\milli\volt} to \SI{37.2}{\milli\volt} (sim), a ratio of 1.21, which corresponds to $g_{mb10}/g_{m10} \approx 0.2$ (hand). The cost appears in the layout: M10 needs its own n-well tied to the output, which adds capacitance at OUT.
+
+\paragraph{Hole collection.} The output sits about \SI{435}{\milli\volt} below $\VDD$, and that voltage is the drain-source voltage of M9. A rising output reduced it while M9 already sat at the edge of saturation. A detector that delivers holes to the input makes the output fall instead: the drain-source voltage of M9 grows, and the swing uses node X, which sits at about \SI{164}{\milli\volt} with M3 and M4 sharing the \SI{1.41}{\volt} down to $\VSS$ (sim). In the system this is a choice of detector bias; in the testbench it is the sign of the current source.
+
+\paragraph{Value of $R_f$.} M11 works in weak inversion, where its resistance depends on its gate-source voltage as an exponential (\cref{sec:reset}). Version 2 raises the gate bias $V_{b1}$ to \SI{270}{\milli\volt}, which lowers the gate drive of M11 and raises $R_f$ from \SI{1.23}{\mega\ohm} to \SI{42}{\mega\ohm}. For a \SI{330}{\nano\second} pulse, \cref{eq:eta} gives $\eta = 0.981$ instead of 0.375. Two runs at the two values of $R_f$ with the same stimulus gave an amplitude ratio of 2.62 (sim), the ratio of the two $\eta$ values. The parallel noise density $4kT/R_f$ falls by the ratio of the two resistances, 34.6 (hand). The cost is a slower recovery after large events: the reset can carry at most about \SI{0.6}{\nano\ampere} (\cref{sec:reset}).
+
+\paragraph{Considered and not adopted: a deep n-well for M1.} M1 has its source on ground and its bulk on $\VSS$, so body effect raises its threshold voltage and with it the input and output level. A deep n-well would let M1's bulk sit on its source and lower both levels. That gives M9 more headroom but takes the same amount from node X, which follows the output down through the gate-source voltage of M10. With hole collection the swing runs downward and uses the headroom of X, so the deep n-well would move the limit to X rather than remove it. Version 2 keeps M1 in the substrate.
+
+\section{Final circuit}
+
+\Cref{fig:schematic} shows version 2 as simulated, drawn after the arrangement of the Cadence schematic.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/csa_schematic.tex}}
+  \caption{Version 2 as simulated. Top rail $\VDD = \SI{1.25}{\volt}$, bottom rail $\VSS = \SI{-1.25}{\volt}$. Bulks: M1 has its source on ground and its bulk on $\VSS$, and M10 has its bulk on its own source (both drawn); every other NMOS has its bulk on $\VSS$ and every other PMOS on $\VDD$. Pins: $I_{\mathrm{bias}} = \SI{5}{\micro\ampere}$, $I_{\mathrm{ref}} = \SI{1}{\micro\ampere}$, $V_{b1} = \SI{270}{\milli\volt}$. The testbench adds the detector ($C_d = \SI{2}{\pico\farad}$ with the signal and leakage current sources) at IN and $C_L = \SI{1}{\pico\farad}$ at OUT. A hop marks a crossing without a connection.}
+  \label{fig:schematic}
+\end{figure}
+
+The input transistor M1 is an NMOS with its source on ground and its gate on the input node IN. M8 supplies \SI{23.43}{\micro\ampere}: M1 takes \SI{18.50}{\micro\ampere} and the PMOS cascode M2 takes the rest (sim). M2 has its gate on ground and folds the signal current of M1 into node X. Below X, the NMOS cascode M3 (gate on ground) and the current sink M4 set the down-looking resistance. X is the high-impedance node of the amplifier.
+
+The feedback capacitor $C_f$ connects IN to X. The PMOS source follower M10, with M9 as its current source, buffers X to the output. The reset transistor M11 connects OUT to IN, with its gate on the fixed bias $V_{b1}$. M11 carries only the detector leakage, so its drain-source voltage is close to zero and it acts as a resistor of about \SI{42}{\mega\ohm}.
+
+The bias block derives the gate voltages from $I_{\mathrm{bias}}$. The diode M6 sets pbias for M7 and M8. M7 copies the current into the NMOS diode M5, which sets the gate of M4; M5 moves the bias from the $\VDD$ side to the $\VSS$ side. The diode M12 at $I_{\mathrm{ref}}$ sets the gate of M9.
+
+Two features of this topology shape the analysis:
+\begin{itemize}
+  \item $C_f$ returns from X, not from OUT. At the frequencies where $C_f$ sets the feedback, the follower sits outside the charge loop. The follower noise then reaches the output without the loop suppressing it.
+  \item M11 forces $V_{\mathrm{OUT}} \approx V_{\mathrm{IN}}$, and $V_{\mathrm{IN}}$ is the gate-source voltage of M1, \SI{814.9}{\milli\volt} (sim). The output DC level follows M1's bias and its body effect; no separate control sets it.
+\end{itemize}
+
+\section{Operating point and design choices}
+\label{sec:op}
+
+The ratio $g_m/I_D$ shows how far each device sits in weak or strong inversion without any process parameter. In weak inversion a MOS transistor approaches the bipolar limit $g_m = I_D/(kT/q)$ (Eq.~6.40 of \cite{spieler2005}), $q/kT = \SI{38.66}{\per\volt}$ at \SI{27}{\celsius}; real devices stay below it by the subthreshold slope factor. In strong inversion $g_m/I_D$ falls as the overdrive rises. The operating point of version 2 (sim, TB-05) follows one pattern:
+\begin{itemize}
+  \item M1 runs at $g_m/I_D = \SI{24.5}{\per\volt}$, \SI{63}{\percent} of the bipolar limit. Moderate inversion gives a high transconductance per current without the width and gate capacitance that weak inversion would need, and the gate capacitance adds to $C_d$ in the noise.
+  \item The cascodes M2 and M3 and the follower M10 also sit in moderate inversion, at 13.7 to \SI{18.8}{\per\volt}.
+  \item The current sources and diodes M4 to M8 run at 4.1 to \SI{5.5}{\per\volt}, deep in strong inversion. Their transconductance contributes noise and nothing else, so the design keeps it low.
+  \item M9 and M12 sit between the two groups, at about \SI{9}{\per\volt}.
+  \item M11 carries \SI{10.46}{\pico\ampere} at a drain-source voltage of \SI{442}{\micro\volt}. At that bias its forward and reverse currents differ by the leakage current alone, so $g_{ds11}$, not $g_{m11}$, sets its behaviour.
+\end{itemize}
+
+The input node sits at \SI{814.9}{\milli\volt}, the output at \SI{814.46}{\milli\volt} and node X at about \SI{164}{\milli\volt} (sim). The leakage of \SI{10}{\pico\ampere} through $R_f = 1/g_{ds11} = \SI{42.57}{\mega\ohm}$ gives \SI{426}{\micro\volt} across M11 (hand) against \SI{442}{\micro\volt} (sim): the offset that the leakage adds at the output is negligible against a \SI{269}{\milli\volt} signal.
+
+\section{Power}
+
+The five PMOS sources M6, M7, M8, M9 and M12 draw $I_{\mathrm{VDD}} = \SI{39.124}{\micro\ampere}$ from $\VDD$ (sum of the simulated drain currents). The current returns to ground through M1 and the bias source (\SI{23.5}{\micro\ampere}) and to $\VSS$ through M4, M5, M10 and M12 (\SI{15.623}{\micro\ampere}). The power quoted in this report follows the usual convention for a single \SI{2.5}{\volt} supply:
+\begin{equation}
+  P = (\VDD - \VSS)\, I_{\mathrm{VDD}} = \SI{2.5}{\volt} \times \SI{39.124}{\micro\ampere} = \SI{97.81}{\micro\watt}.
+  \label{eq:power}
+\end{equation}
+With ideal $\pm\SI{1.25}{\volt}$ rails and the ground return, the supplies deliver \SI{68.43}{\micro\watt}. M8 carries \SI{59.9}{\percent} of $I_{\mathrm{VDD}}$: most of the current goes to the input branch, where it lowers the noise.

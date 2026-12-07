@@ -1,0 +1,61 @@
+% Symmetrical OTA (current-mirror OTA, B = 1). Cadence device names.
+\begin{circuitikz}[font=\small]
+\ctikzset{tripoles/mos style/arrows, tripoles/pmos style/nocircle}
+\def\yDD{8.6} \def\ySS{0}
+% PMOS mirrors: M6 and M4 (left), M5 and M7 (right)
+\draw (0,8.0) node[pmos,xscale=-1,anchor=S](M6){};
+\draw (2.6,8.0) node[pmos,anchor=S](M4){};
+\draw (5.2,8.0) node[pmos,xscale=-1,anchor=S](M5){};
+\draw (7.8,8.0) node[pmos,anchor=S](M7){};
+\foreach \m in {M6,M4,M5,M7} {\draw (\m.S) -- (\m.S |- 0,\yDD);}
+\draw (M6.G) -- (M4.G);
+\draw (M5.G) -- (M7.G);
+% diode connections of M4 and M5
+\coordinate (n1) at ($(M4.D)+(0,-0.35)$);
+\draw (n1) -- (1.3,0|-n1) -- (1.3,0|-M4.G);
+\fill (n1) circle(1.5pt) (1.3,0|-M4.G) circle(1.5pt);
+\coordinate (n2) at ($(M5.D)+(0,-0.35)$);
+\draw (n2) -- (6.5,0|-n2) -- (6.5,0|-M5.G);
+\fill (n2) circle(1.5pt) (6.5,0|-M5.G) circle(1.5pt);
+% input pair
+\draw (2.6,5.6) node[nmos,anchor=D](M0){};
+\draw (5.2,5.6) node[nmos,xscale=-1,anchor=D](M1){};
+\draw (M4.D) -- (M0.D);
+\draw (M5.D) -- (M1.D);
+\draw (M0.G) -- ++(-0.55,0) node[ocirc]{} node[above]{$V_{inn}$};
+\draw (M1.G) -- ++(0.55,0) node[ocirc]{} node[above]{$V_{inp}$};
+\coordinate (t) at (3.9,3.55);
+\draw (M0.S) |- (t) -| (M1.S);
+\fill (t) circle(1.5pt);
+\draw (t) -- (3.9,2.95) node[ocirc]{} node[below]{$I_b$ pin};
+% NMOS mirror M2 (diode) and M3
+\draw (0,2.3) node[nmos,xscale=-1,anchor=D](M2){};
+\draw (7.8,2.3) node[nmos,anchor=D](M3){};
+\draw (M6.D) -- (M2.D);
+\draw (M7.D) -- (M3.D);
+\draw (M2.G) -- (M3.G);
+\coordinate (n3) at ($(M2.D)+(0,0.35)$);
+\draw (n3) -- (1.3,0|-n3) -- (1.3,0|-M2.G);
+\fill (n3) circle(1.5pt) (1.3,0|-M2.G) circle(1.5pt);
+\draw (M2.S) -- (0,\ySS);
+\draw (M3.S) -- (7.8,\ySS);
+% output
+\coordinate (no) at (7.8,4.6);
+\fill (no) circle(1.5pt);
+\draw (no) -- (9.1,4.6) node[ocirc]{} node[right]{$V_{\mathrm{out}}$};
+% rails
+\draw (0,\yDD) -- (7.8,\yDD);
+\draw (0,\ySS) -- (7.8,\ySS);
+\fill (2.6,\yDD) circle(1.5pt) (5.2,\yDD) circle(1.5pt);
+\node[above] at (3.9,\yDD) {$V_{\mathrm{DD}}$};
+\node[below] at (3.9,\ySS) {$V_{\mathrm{SS}}$};
+% device names
+\node[left]  at ($(M6.center)+(-0.25,0)$) {M6};
+\node[right] at ($(M4.center)+(0.25,0)$) {M4};
+\node[left]  at ($(M5.center)+(-0.25,0)$) {M5};
+\node[right] at ($(M7.center)+(0.25,0)$) {M7};
+\node[right] at ($(M0.center)+(0.25,0)$) {M0};
+\node[left]  at ($(M1.center)+(-0.25,0)$) {M1};
+\node[left]  at ($(M2.center)+(-0.25,0)$) {M2};
+\node[right] at ($(M3.center)+(0.25,0)$) {M3};
+\end{circuitikz}

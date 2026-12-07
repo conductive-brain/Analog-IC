@@ -1,0 +1,8 @@
+Cd_pF,quantity,value,unit,how
+2,phase margin,76.3,deg,phaseMargin() + 180 (phaseMargin() = -103.7)
+2,unity-gain frequency,20.41e6,Hz,unityGainFreq()
+2,gain margin,34,dB,read from the plot
+2,loop gain at 358.6 Hz,76.33,dB,marker
+10,phase margin,85.6,deg,no screenshot
+10,unity-gain frequency,5.03e6,Hz,no screenshot
+10,gain margin,46,dB,no screenshot

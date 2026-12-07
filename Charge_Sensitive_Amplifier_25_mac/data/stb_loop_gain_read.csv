@@ -1,0 +1,13 @@
+frequency_Hz,loop_gain_dB,how
+10,79.47,read from the plot
+100,79.47,read from the plot
+200,78.8,read from the plot
+358.6,76.33,marker
+2e3,64.6,read from the plot
+5e3,56.9,read from the plot
+10e3,51.8,read from the plot
+20e3,47.9,read from the plot
+50e3,45.3,read from the plot
+100e3,43.6,read from the plot
+1e6,27.3,read from the plot
+10e6,6.7,read from the plot

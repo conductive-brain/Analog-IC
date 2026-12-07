@@ -1,0 +1,11 @@
+time_s,vout_V,note
+491.9e-9,0.54534,minimum about 60 ns after the end of the input pulse (100 ns to 431 ns)
+10.8e-6,0.5756,recovery
+21.4e-6,0.6064,recovery
+42.7e-6,0.6675,recovery
+63.9e-6,0.7281,recovery
+79.8e-6,0.7708,recovery
+90.4e-6,0.7939,recovery
+101.0e-6,0.8071,recovery
+116.9e-6,0.8135,recovery
+127.2e-6,0.81415,cursor: 0.6 mV below the baseline

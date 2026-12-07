@@ -1,0 +1,105 @@
+\chapter{Op-amp B: output stage and Miller compensation}\label{ch:opb-theory}
+
+Op-amp B follows the input stage of \cref{ch:theory} with a PMOS common-source stage and compensates it with a Miller capacitor and a nulling resistor. \Cref{ch:opb} compares the results below with simulation.
+
+\section{Common-source stage}\label{sec:cs}
+
+\subsection{Gain and output resistance}
+
+M5 is a PMOS common-source amplifier loaded by the current source M8. Its gain and output resistance are \cite[p.~050-3, \mbox{050-4}]{allen_l050}
+\begin{equation}
+  A_2 = \frac{v_{out}}{v_4} = -\frac{g_{m5}}{g_{ds5}+g_{ds8}+G_L}, \qquad R_{out} = \frac{1}{g_{ds5}+g_{ds8}}
+  \label{eq:A2}
+\end{equation}
+M5 can source more than $I_8$ into the output, but the output sinks at most $I_8$ \cite[p.~050-3]{allen_l050}.
+
+\subsection{Zero systematic offset}
+
+In op-amp B, node 4 drives the gate of M5, so the mirror condition $V_4 = V_3$ becomes $V_{SG5} = V_{SG4}$, the proper-mirroring condition of \cite[p.~160-4, \mbox{160-6}]{allen_l160}. Equal source-gate voltages at equal channel length need equal current per unit width:
+\begin{equation}
+  \frac{(W/L)_5}{(W/L)_4} = \frac{I_5}{I_4} = \frac{2I_8}{I_7}
+  \label{eq:zeroOffset}
+\end{equation}
+With M7 and M8 built from one unit cell, $I_8/I_7 = W_8/W_7$ by \cref{eq:mirror}, so the condition fixes the width of M5 relative to M4 by layout ratios alone. Op-amp B has no gate-source voltage stacked under node 4, unlike op-amp A, so its mirror can run in strong inversion.
+
+\section{Open-loop gain}\label{sec:opb-A0}
+
+With the common-source stage as the output stage, $A_{out} = |A_2|$ in \cref{eq:A0}:
+\begin{equation}
+  A_0 = A_1\,|A_2|
+  \label{eq:A0B}
+\end{equation}
+Both factors have the form $g_m r_{ds}$, so the open-loop gain is of the order of the square of a single-stage gain.
+
+\section{Miller compensation}\label{sec:compB}
+
+\subsection{Pole splitting}
+
+Op-amp B has two high-resistance nodes, node 4 and the output, and each gives a low-frequency pole. The two-stage model of \cite[p.~120-11]{allen_l120} maps to op-amp B with $g_{mI} = g_{m1}$, $R_I = 1/(g_{ds2}+g_{ds4})$, $C_I = C_4$, $g_{mII} = g_{m5}$, $R_{II} = 1/(g_{ds5}+g_{ds8})$ and $C_{II} \approx C_L$. With $C_c$ from node 4 to the output, the roots are \cite[p.~120-11, \mbox{120-12}]{allen_l120}
+\begin{equation}
+  p_1 \approx -\frac{1}{g_{m5}\,R_I\,R_{II}\,C_c}
+  \label{eq:p1}
+\end{equation}
+\begin{equation}
+  p_2 \approx -\frac{g_{m5}\,C_c}{C_I C_{II} + C_c C_I + C_c C_{II}} \approx -\frac{g_{m5}}{C_{II}}
+  \label{eq:p2}
+\end{equation}
+\begin{equation}
+  z_1 = \frac{g_{m5}}{C_c}
+  \label{eq:z1}
+\end{equation}
+The short form of $p_2$ holds when $C_{II} > C_c > C_I$ \cite[p.~120-11]{allen_l120}. M5 in op-amp B is wide, so $C_I$ is not small and the full expression applies. The zero lies in the right half plane: it raises the gain while it lags the phase, which makes it very undesirable for stability \cite[p.~120-12]{allen_l120}. The unity-gain bandwidth, in rad/s, is \cite[p.~120-13]{allen_l120}
+\begin{equation}
+  GB = A_0\,|p_1| = \frac{g_{m1}}{C_c}
+  \label{eq:GB}
+\end{equation}
+
+\subsection{Nulling resistor}
+
+A resistor $R_z$ in series with $C_c$ moves the zero to \cite[p.~130-7]{allen_l130}
+\begin{equation}
+  z_1 = \frac{1}{C_c\,(1/g_{m5} - R_z)}
+  \label{eq:znull}
+\end{equation}
+and adds a pole \cite[p.~130-7]{allen_l130}
+\begin{equation}
+  p_4 = -\frac{1}{R_z\,C_I}
+  \label{eq:p4}
+\end{equation}
+$R_z = 1/g_{m5}$ moves the zero to infinity. A larger $R_z$ places it in the left half plane, where it adds phase lead; the zero can sit anywhere on the real axis \cite[p.~130-7]{allen_l130}. The value
+\begin{equation}
+  R_z = \frac{C_c + C_{II}}{C_c}\cdot\frac{1}{g_{m5}}
+  \label{eq:Rzcancel}
+\end{equation}
+places the zero on $p_2$ and cancels it, but only for the load capacitance used in the design \cite[p.~130-9]{allen_l130}.
+
+\subsection{Phase-margin rule}
+
+With the zero at least ten times above $GB$, a \SI{60}{\degree} phase margin needs \cite[p.~130-2]{allen_l130}
+\begin{equation}
+  |p_2| \geq 2.2\,GB \quad\Rightarrow\quad C_c > 0.22\,C_{II}
+  \label{eq:PM60}
+\end{equation}
+Without a nulling resistor, the zero condition alone requires $g_{m5} \geq 10\,g_{m1}$ \cite[p.~130-2]{allen_l130}.
+
+\section{Slew rate}\label{sec:srB}
+
+The tail current charges $C_c$ during a large step \cite[p.~160-3]{allen_l160}:
+\begin{equation}
+  SR = \frac{I_7}{C_c}
+  \label{eq:SRB}
+\end{equation}
+This holds when $I_8 \gg I_7$ and $C_L > C_c$ \cite[p.~160-3]{allen_l160}. On a falling edge M8 must sink the currents of both $C_L$ and $C_c$, which limits the negative slew rate \cite[p.~240-23]{allen_l240}. If node 4 moves little during the edge, charge balance gives (derived here):
+\begin{equation}
+  SR^- \leq \frac{I_8}{C_L + C_c}
+  \label{eq:SRBneg}
+\end{equation}
+
+\section{Output range}\label{sec:rangeB}
+
+M8 sets the lower output limit \cite[p.~160-11]{allen_l160} and M5 the upper one (derived here):
+\begin{equation}
+  V_{out,min} = V_{DS8,sat}, \qquad V_{out,max} = V_{DD} - V_{SD5,sat}
+  \label{eq:outB}
+\end{equation}
+In the follower, input and output move together, so the usable range is the overlap of \cref{eq:icmr} with \cref{eq:outB}. A DC sweep of the follower input, with the supply current monitored, measures it \cite[p.~240-11]{allen_l240}.

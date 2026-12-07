@@ -1,0 +1,37 @@
+\documentclass[11pt,a4paper]{report}
+\input{preamble}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{40mm}
+  {\LARGE\bfseries Folded-Cascode\\[2mm] Charge-Sensitive Amplifier\par}
+  \vspace{8mm}
+  {\Large Design and Schematic Verification in TSMC 65\,nm\par}
+  \vspace{20mm}
+  {\large From a measured \SI{0.35}{\micro\meter} design to \SI{2.5}{\volt} devices at $\pm\SI{1.25}{\volt}$\par}
+  \vspace{6mm}
+  {\normalsize Part 1 of 2. Part 2 covers the layout and post-layout verification.\par}
+  \vfill
+  {\normalsize December 2026\par}
+\end{titlepage}
+
+\input{chapters/00_summary}
+
+\tableofcontents
+
+\input{chapters/01_introduction}
+\input{chapters/02_version1}
+\input{chapters/03_version2}
+\input{chapters/04_analysis}
+\input{chapters/05_results}
+\input{chapters/06_conclusions}
+
+\appendix
+\crefalias{chapter}{appendix}
+\input{chapters/A_testbenches}
+
+\printbibliography[heading=bibintoc]
+
+\end{document}

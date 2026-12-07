@@ -1,0 +1,77 @@
+\chapter{Op-amp A: output stage and compensation}\label{ch:opa-theory}
+
+Op-amp A follows the input stage of \cref{ch:theory} with an NMOS source follower and compensates it with a capacitor to ground. \Cref{ch:opa} compares the results below with simulation.
+
+\section{Source follower}\label{sec:sf}
+
+\subsection{Gain and output resistance}
+
+M5 is an NMOS source follower biased by M8. Its bulk sits at $V_{SS}$ while its source follows the output, so the body effect takes part of the signal. The follower analysis of \cite[p.~080-4]{allen_l080} gives the gain as $g_mR'_L/(1+g_mR'_L)$ with $R'_L = (1/g_{mbs})\parallel R_L$. With $r_{ds5}$, $r_{ds8}$ and any resistive load lumped into $R_L$, it reads
+\begin{equation}
+  A_{SF} = \frac{v_{out}}{v_4} = \frac{g_{m5}}{g_{m5}+g_{mb5}+g_{ds5}+g_{ds8}+G_L}
+  \label{eq:ASF}
+\end{equation}
+The low-frequency output resistance follows from the same model \cite[p.~080-6]{allen_l080}:
+\begin{equation}
+  R_{out} = \frac{1}{g_{m5}+g_{mb5}+g_{ds5}+g_{ds8}}
+  \label{eq:RoutSF}
+\end{equation}
+With $C_L$ on the output, this resistance sets a pole near
+\begin{equation}
+  f_{SF} \approx \frac{g_{m5}+g_{mb5}}{2\pi C_L}
+  \label{eq:pSF}
+\end{equation}
+In most cases the pole at the follower output sets the follower's bandwidth \cite[p.~080-10]{allen_l080}. A low output resistance keeps it far above the rest of the circuit.
+
+\subsection{Headroom}
+
+In the unity-gain follower $V_{out} = V_{in}$. The mirror copies $I_1$ without error only when $V_3 = V_4$, with $V_3 = V_{DD} - V_{SG3}$ and $V_4 = V_{out} + V_{GS5}$. Together these give
+\begin{equation}
+  V_{SG3} + V_{GS5} = V_{DD} - V_{out}
+  \label{eq:headroom}
+\end{equation}
+At $V_{out} = V_{DD}/2 = \SI{1.25}{\volt}$ the two gate-source voltages share \SI{1.25}{\volt}. Both thresholds belong to the \SI{2.5}{\volt} device family, so little overdrive remains for M3, M4 and M5. \Cref{sec:opa-op} shows the result for the sizing.
+
+\subsection{Current limits}
+
+A class-A stage with a current-source load sinks or sources no more than the bias current on the current-source side \cite[p.~050-3]{allen_l050}. In op-amp A, M5 can source a large current into a load, but the output can sink at most $I_8$.
+
+\section{Open-loop gain}\label{sec:opa-A0}
+
+With the follower as the output stage, $A_{out} = A_{SF}$ in \cref{eq:A0}:
+\begin{equation}
+  A_0 = A_1\,A_{SF}
+  \label{eq:A0A}
+\end{equation}
+$A_{SF}$ stays below 1, so the open-loop gain of op-amp A cannot exceed the first-stage gain.
+
+\section{Compensation: capacitor to ground}\label{sec:compA}
+
+Op-amp A has one high-resistance node, node 4. The output is a low-resistance node, set by \cref{eq:RoutSF}. A capacitor $C_c$ from node 4 to ground adds to $C_4$ and lowers the pole of that node (derived here):
+\begin{equation}
+  f_{p1} = \frac{1}{2\pi R_4\,(C_4 + C_c)}, \qquad R_4 = \frac{1}{g_{ds2}+g_{ds4}}
+  \label{eq:shuntpole}
+\end{equation}
+Above $f_{p1}$ the gain falls at \SI{20}{\decibel} per decade and reaches unity near
+\begin{equation}
+  f_{UGB} \approx A_0\,f_{p1} = \frac{g_{m1}\,A_{SF}}{2\pi\,(C_4 + C_c)}
+  \label{eq:shuntUGB}
+\end{equation}
+The non-dominant roots are the mirror pair of \cref{eq:mirrorpz} and the follower pole of \cref{eq:pSF}. A larger $C_c$ moves $f_{UGB}$ down, away from them, and raises the phase margin toward \SI{90}{\degree}. No gain stage multiplies $C_c$, as the Miller effect does in op-amp B, so cutting the bandwidth by a decade takes ten times the capacitance.
+
+\section{Slew rate}\label{sec:srA}
+
+The input stage delivers at most $I_7$ into node 4, and the follower copies node 4 on a rising edge. On a falling edge M8 sinks at most $I_8$ from $C_L$. Both limits follow from charge balance (derived here):
+\begin{equation}
+  SR_4 = \frac{I_7}{C_4 + C_c}, \qquad SR^- \leq \frac{I_8}{C_L}
+  \label{eq:SRA}
+\end{equation}
+
+\section{Output range}\label{sec:rangeA}
+
+The follower drops $V_{GS5}$ below node 4, and node 4 cannot rise above $V_{DD} - V_{SD4,sat}$. M8 sets the lower limit (derived here):
+\begin{equation}
+  V_{out,max} = V_{DD} - V_{SD4,sat} - V_{GS5}, \qquad V_{out,min} = V_{DS8,sat}
+  \label{eq:outA}
+\end{equation}
+In the follower, input and output move together, so the usable range is the overlap of \cref{eq:icmr} with \cref{eq:outA}. A DC sweep of the follower input, with the supply current monitored, measures it \cite[p.~240-11]{allen_l240}.

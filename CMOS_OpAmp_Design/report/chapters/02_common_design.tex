@@ -1,0 +1,57 @@
+\chapter{Common circuit and design choices}\label{ch:common}
+
+\section{Devices and supply}
+
+Both op-amps run from $\VDD = \SI{2.5}{\volt}$ and $\VSS = \SI{0}{\volt}$ and use only the \SI{2.5}{\volt} thick-oxide devices. Every transistor consists of fingers. M6, M7 and M8 use the same unit cell in both op-amps, so their current ratios follow from the number of cells alone.
+
+The output stage decides how the rest of the circuit is sized. \Cref{tab:sizing} lists the rule that set each device; \cref{ch:opa,ch:opb} show where each rule led and what it cost. The report gives the small-signal values inside the calculations that use them and no absolute device sizes.
+
+\begin{table}[ht]
+  \centering
+  \caption{The rule that set each device. Values marked sim come from the simulated operating point of the follower at $V_{in} = \SI{1.25}{\volt}$.}
+  \label{tab:sizing}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}@{}}
+    \toprule
+    Device & Op-amp A & Op-amp B \\
+    \midrule
+    M1, M2: input pair & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr0.74\textwidth+2\tabcolsep\relax}@{}}{The same devices in both op-amps, about \SI{98}{\micro\ampere} per side at $g_{m1}/I_D = \SI{11.7}{\per\volt}$ (sim)} \\
+    \addlinespace
+    M3, M4: mirror load & Wide, with a short channel: $V_{SG3}$ and $V_{GS5}$ must share \SI{1.25}{\volt} (\cref{eq:headroom}), so the mirror runs just below threshold & Strong inversion; its width relative to M5 follows the zero-offset ratio of \cref{eq:zeroOffset} \\
+    \addlinespace
+    M5: output device & NMOS source follower, wide with a short channel to keep $V_{GS5}$ low at \SI{1}{\milli\ampere} & PMOS common source, ten times the $W/L$ of M4 \\
+    \addlinespace
+    M6, M7, M8: bias & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr0.74\textwidth+2\tabcolsep\relax}@{}}{One, two and ten identical unit cells for $I_B = \SI{100}{\micro\ampere}$, \SI{200}{\micro\ampere} and \SI{1}{\milli\ampere} (\cref{eq:mirror})} \\
+    \addlinespace
+    Compensation & $C_c$ from node 4 to ground, swept from \SI{0.1}{\pico\farad} to \SI{65}{\pico\farad} (\cref{tab:opa-cc}) & $R_z = \SI{157.3}{\ohm}$ in series with $C_c = \SI{2.745}{\pico\farad}$, node 4 to the output \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Bias network}
+
+The reference current $I_B = \SI{100}{\micro\ampere}$ flows into the diode-connected M6. M7 has two unit cells and M8 ten, so \cref{eq:mirror} sets $I_7 = \SI{200}{\micro\ampere}$ and $I_8 = \SI{1}{\milli\ampere}$. Simulation of op-amp B as a follower at $V_{in} = \SI{1.25}{\volt}$ gives $I_6 = \SI{100}{\micro\ampere}$, $I_7 = \SI{195.9}{\micro\ampere}$ and $I_8 = \SI{1.009}{\milli\ampere}$. The small errors follow the drain voltages, as \cref{eq:mirrorlambda} predicts: M7 sits at $V_{DS7} = V_2 = \SI{0.446}{\volt}$, below $V_{DS6} = V_{GS6} = \SI{0.858}{\volt}$, so it carries \SI{2}{\percent} less than twice $I_B$; M8 sits at $V_{DS8} = V_{out} = \SI{1.25}{\volt}$ and carries \SI{0.9}{\percent} more than ten times $I_B$.
+
+The supply current is the sum of the three branches, about \SI{1.31}{\milli\ampere} (sum of the branch currents simulated in op-amp B), or \SI{3.26}{\milli\watt} at \SI{2.5}{\volt}. Op-amp A draws the same: its bias devices sit at the same gate voltage, \SI{857.9}{\milli\volt}, and at drain voltages within \SI{1}{\milli\volt} of those in op-amp B (sim).
+
+\section{Input stage}
+
+The NMOS pair M1, M2 shares the tail current of M7, about \SI{98}{\micro\ampere} per side. The PMOS mirror M3, M4 copies the current of M1 into node 4. The copy is exact only when $V_3 = V_4$; each op-amp meets this condition with a different sizing rule, set by its output stage (\cref{sec:sf,sec:cs}).
+
+\section{Output-stage options}
+
+\Cref{fig:schA,fig:schB} show the two op-amps. In op-amp A, the gate of the NMOS follower M5 sits on node 4 and its source drives the output; M8 biases it. In op-amp B, node 4 drives the gate of the PMOS common-source device M5, loaded by M8, and the Miller network $R_z$, $C_c$ connects node 4 to the output. Op-amp B swaps the inputs of the pair, so that the inverting second stage still gives a non-inverting path from $V_{in.p}$ to the output.
+
+\begin{figure}[ht]
+  \centering
+  \input{figures/schematic_A}
+  \caption{Op-amp A at transistor level, drawn from the Cadence schematic. $I_B$ comes from an ideal source in the test benches, and the load $C_L$ is not shown. $C_c$ connects node 4 to ground and takes the values of \cref{tab:opa-cc}. Every NMOS bulk sits at $\VSS$ and every PMOS bulk at $\VDD$.}
+  \label{fig:schA}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \input{figures/schematic_B}
+  \caption{Op-amp B at transistor level, drawn from the Cadence schematic. Op-amp B swaps the inputs of the pair relative to op-amp A. The Miller network, $R_z = \SI{157.3}{\ohm}$ in series with $C_c = \SI{2.745}{\pico\farad}$, connects node 4 to the output; the order of two ideal series elements does not change the response. $I_B$ comes from an ideal source in the test benches, and the load $C_L$ is not shown. Bulk connections as in \cref{fig:schA}.}
+  \label{fig:schB}
+\end{figure}

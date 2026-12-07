@@ -1,0 +1,75 @@
+\chapter{The shaper circuit}\label{ch:circuit}
+
+\section{Semi-Gaussian shaping}\label{sec:shaping}
+
+A shaper has two conflicting jobs \cite[p.~13]{spieler2003}. It limits the bandwidth to the measurement time, because extra bandwidth adds noise but no signal. It also limits the pulse width, so that a second pulse does not land on the tail of the first (pile-up). The CR-RC shaper does both with two filters \cite[p.~14]{spieler2003}: a CR high-pass (``differentiator'') sets the decay of the pulse, and an RC low-pass (``integrator'') slows the rise and limits the noise bandwidth. More integrators make the pulse more symmetrical; their time constants then shrink so that the peaking time stays the same \cite[pp.~18 to 19]{spieler2003}. The peaking time dominates the noise bandwidth \cite[p.~19]{spieler2003}. The shaper of this report has one CR high-pass and a third-order low-pass, a CR-(RC)$^3$ or semi-Gaussian shaper of order three.
+
+\section{OTA-C realization}\label{sec:otac}
+
+The filter uses no resistors. Each OTA delivers an output current $G_m (V_{inp} - V_{inn})$, and four OTAs with four capacitors build the whole filter (\cref{fig:block}):
+\begin{itemize}
+  \item \textbf{CR high-pass.} The CSA output $\vcsa$ drives node $x$ through $\Cdif$. OTA1 has its non-inverting input at ground and its inverting input and output tied to node $x$, so it loads node $x$ like a resistor $1/G_m$ to ground.
+  \item \textbf{Low-pass, IFLF structure.} OTA2, OTA3 and OTA4 form a chain of integrators. Each one integrates the difference between its input and the shaper output on its capacitor, $C_3$, $C_2$ and $C_1$. The output $\Vout$ feeds back to the inverting input of every integrator. The integrator capacitors follow the IFLF numbering, which counts down from the input ($C_3$) to the output ($C_1$).
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/shaper_block}}
+  \caption{OTA-C shaper. $\Cdif$ and OTA1 form the CR high-pass; OTA2 to OTA4 with $C_3$, $C_2$ and $C_1$ form the third-order low-pass. Each OTA also has a tail-current pin fed by the bias block (\cref{sec:bias}).}
+  \label{fig:block}
+\end{figure}
+
+The capacitors sit outside the shaper cell and are the same in both shapers: $\Cdif = \SI{54}{\pico\farad}$, $C_3 = \SI{53.878}{\pico\farad}$, $C_2 = \SI{20.927}{\pico\farad}$, $C_1 = \SI{9.532}{\pico\farad}$ (design values). The report names the OTAs by their position in the filter. \Cref{tab:positions} gives the matching cell and instance names.
+
+\begin{table}[ht]
+  \centering
+  \caption{OTA positions and their cells. The instance names match the Cadence schematics in the plot folders.}
+  \label{tab:positions}
+  \small
+  \begin{tabular}{lllll}
+    \toprule
+    Position & Role & Load & Reference shaper & Low-noise shaper \\
+    \midrule
+    OTA1 & CR resistor $1/G_m$ & node $x$ & \texttt{OTA}, I10 & \texttt{OTA\_A}, I15 \\
+    OTA2 & first integrator & $C_3$ & \texttt{OTA}, I0 & \texttt{OTA\_A}, I23 \\
+    OTA3 & second integrator & $C_2$ & \texttt{OTA}, I1 & \texttt{OTA\_B}, I17 \\
+    OTA4 & output integrator & $C_1$ & \texttt{OTA}, I2 & \texttt{OTA\_B}, I22 \\
+    Bias block & tail currents & & \texttt{I\_bias\_4input}, I3 & \texttt{I\_bias\_4input\_v2}, I19 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{The OTA}\label{sec:ota}
+
+Both shapers use the symmetrical OTA of \cref{fig:ota}, also called the current-mirror OTA, with a mirror ratio of one. The NMOS pair M0 and M1 splits the tail current $I_b$. The PMOS diodes M4 and M5 carry the pair currents, and M6 and M7 copy them. A signal at $V_{inp}$ takes the path M1, M5, M7 and sources current into the output. A signal at $V_{inn}$ takes the path M0, M4, M6, then the NMOS mirror M2 and M3, and sinks current from the output. At balance all eight transistors carry $I_b/2$. The output has no cascodes, so the OTA swings close to the rails and its output resistance is $r_{ds7} \parallel r_{ds3}$.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.72\textwidth}{!}{\input{figures/ota_schematic}}
+  \caption{Symmetrical OTA. The bulk of the input pair connects to $\VSS$, the PMOS bulks to $\VDD$ and the NMOS mirror bulks to $\VSS$. The $I_b$ pin connects to a tail transistor in the bias block.}
+  \label{fig:ota}
+\end{figure}
+
+\section{Bias block}\label{sec:bias}
+
+The bias block takes one reference current $I_{\mathrm{bias}}$ into an NMOS diode and copies it to the four tail pins. In the reference shaper a diode at $I_{\mathrm{bias}} = \SI{17.5}{\micro\ampere}$ drives four tail transistors of equal size. In the low-noise shaper every transistor of the bias block is built from one \texttt{nch\_25\_mac} unit cell: four units for the diode at $I_{\mathrm{bias}} = \SI{14}{\micro\ampere}$, four units for the tails of OTA1 and OTA2 (\SI{14}{\micro\ampere} each), and two units for the tails of OTA3 and OTA4 (\SI{7}{\micro\ampere} each). \Cref{fig:biasblock} shows the cell.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.85\textwidth}{!}{\input{figures/bias_block}}
+  \caption{Bias block of the low-noise shaper, drawn from the Cadence cell. Each label gives the number of identical unit cells. M0 is the diode on the reference input; M1 (pin \texttt{i\_hp}) feeds OTA1, M4 (\texttt{i\_out3}) OTA2, M3 (\texttt{i\_out2}) OTA3 and M2 (\texttt{i\_out1}) OTA4. All bulks connect to $\VSS$. A hop marks a crossing without a connection.}
+  \label{fig:biasblock}
+\end{figure}
+
+\section{The three OTA cells}\label{sec:cells}
+
+The reference shaper uses one cell, \texttt{OTA}, at all four positions, with a tail current of \SI{14.37}{\micro\ampere} as built. The low-noise shaper uses \texttt{OTA\_A} at OTA1 and OTA2 with a design tail current of \SI{14}{\micro\ampere}, and \texttt{OTA\_B} at OTA3 and OTA4 with \SI{7}{\micro\ampere}. All three share the topology of \cref{fig:ota}. \Cref{ch:redesign} explains how they differ; the report states the choices as $g_m/I_D$ values and size ratios, not as absolute dimensions.
+
+\section{Test conditions}\label{sec:conditions}
+
+Both shapers run in the same test bench (\cref{app:tb}), under these conditions:
+\begin{itemize}
+  \item \textbf{Supply and corners.} $\VDD = -\VSS = 1.25\,\mathrm{V} \times \mathrm{VDDA}$. Typical means nominal devices, VDDA = 1 and \SI{27}{\celsius}. The eight other corners combine slow (SS) or fast (FF) devices, VDDA = 0.95 or 1.05, and \SI{-40}{\celsius} or \SI{125}{\celsius}. The tables write them as, for example, SS 0.95 125.
+  \item \textbf{Input.} An ideal voltage step on the left plate of $\Cdif$ stands for the CSA output. It falls from \SI{0}{\volt} to $V_{\mathrm{step}}$ in \SI{330}{\nano\second} after a delay of \SI{10}{\micro\second}. $V_{\mathrm{step}} = \SI{-270.8}{\milli\volt}$ is the full-scale step (\SI{54.45}{\femto\coulomb} at \SI{4.97}{\milli\volt\per\femto\coulomb}); \SI{-27.08}{\milli\volt} and \SI{-2.708}{\milli\volt} are the 10\,\% and 1\,\% steps.
+  \item \textbf{Bias.} An ideal current source gives $I_{\mathrm{bias}}$: \SI{17.5}{\micro\ampere} for the reference shaper and \SI{14}{\micro\ampere} for the low-noise shaper.
+\end{itemize}

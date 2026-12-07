@@ -1,0 +1,25 @@
+\chapter{Simulation settings}\label{app:settings}
+
+\begin{table}[H]
+  \centering
+  \caption{Analyses used in this report (Spectre through ADE).}
+  \label{tab:settings}
+  \small
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    Analysis & Settings \\
+    \midrule
+    DC operating point & Typical, operating point saved \\
+    Transient, default tolerances & stop \SI{40}{\micro\second}, maximum step \SI{10}{\nano\second}, default error preset \\
+    Transient, tight tolerances & as above, error preset conservative, relative tolerance $10^{-5}$ \\
+    Noise, shaper & \SI{10}{\hertz} to \SI{10}{\giga\hertz}, logarithmic, 20 points per decade, output $\Vout$ to ground \\
+    Corners & Typical (nominal devices, VDDA 1, \SI{27}{\celsius}) and SS, FF $\times$ VDDA 0.95, 1.05 $\times$ \SI{-40}{\celsius}, \SI{125}{\celsius} \\
+    Monte Carlo & mismatch only, 200 samples, Typical, default transient tolerances \\
+    AC, OTA & \SI{1}{\hertz} to \SI{1}{\giga\hertz}, logarithmic, 20 points per decade \\
+    DC sweep, OTA & input \SI{-400}{\milli\volt} to \SI{400}{\milli\volt}, step \SI{1}{\milli\volt} \\
+    Noise, OTA & \SI{10}{\hertz} to \SI{100}{\mega\hertz}, logarithmic, 20 points per decade, input-referred to the input source \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The default transient tolerances move the peak time of a flat pulse top by up to about \SI{40}{\nano\second} and the gain by \SIrange{0.1}{0.3}{\percent} (hand, from the Typical runs at both settings). The report uses the tight runs for every Typical comparison of timing and linearity.

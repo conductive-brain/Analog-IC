@@ -1,0 +1,11 @@
+run,quantity,frequency_Hz,density_V_per_rtHz,how
+A_resistor_50MOhm,output,100e3,178.03e-9,marker
+A_resistor_50MOhm,output,4.786e6,87.53e-9,marker
+A_resistor_50MOhm,input-referred,100e3,16.53e-9,marker
+A_resistor_50MOhm,input-referred,4.786e6,8.717e-9,marker
+A_resistor_50MOhm,output plateau,100 to 5e3,921e-9,read from the plot
+B_mos_reset,output,100e3,200.18e-9,marker
+B_mos_reset,output,4.786e6,85.93e-9,marker
+B_mos_reset,input-referred,100e3,19.55e-9,marker
+B_mos_reset,input-referred,4.786e6,8.708e-9,marker
+B_mos_reset,output plateau,100 to 5e3,621e-9,read from the plot

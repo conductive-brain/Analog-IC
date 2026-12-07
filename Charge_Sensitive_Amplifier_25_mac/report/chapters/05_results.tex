@@ -1,0 +1,216 @@
+\chapter{Simulation results}
+\label{ch:results}
+
+\Cref{tab:tb} lists the simulations of version 2 behind this chapter, and \cref{app:testbenches} gives each setup. Every plot in this chapter is a screenshot from \path{Plots_CSA}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Simulations of version 2.}
+  \label{tab:tb}
+  \small
+  \begin{tabularx}{\textwidth}{llX}
+    \toprule
+    Name & Analysis & What it gives \\
+    \midrule
+    TB-05 & DC operating point & $I_D$, $g_m$, $g_{ds}$ of every device, capacitances of M1 (\cref{ch:theory}) \\
+    TB-06 & noise, \SI{0.1}{\hertz} to \SI{1}{\giga\hertz} & output and input-referred noise, device shares; run A with a \SI{50}{\mega\ohm} resistor as feedback, run B with M11 \\
+    TB-07 & transient & full-scale charge with leakage: swing, conversion gain, recovery \\
+    TB-08 & AC & transimpedance plateau and bandwidth \\
+    TB-09 & STB & loop gain, phase margin and unity-gain frequency at $C_d$ = 2 and \SI{10}{\pico\farad} \\
+    TB-10 & AC & capacitance of the input node \\
+    TB-11 & Monte Carlo, 200 runs & spread of the phase margin \\
+    TB-12 & DC sweep and Monte Carlo & $R_f$ and its spread \\
+    TB-13 & temperature sweep & $R_f$ from \SIrange{-40}{60}{\celsius} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Transient response to the full-scale charge}
+\label{sec:tran}
+
+TB-07 injects \SI{164.9}{\nano\ampere} for \SI{330}{\nano\second}, \SI{54.42}{\femto\coulomb}, out of the input node, with the \SI{10}{\pico\ampere} leakage present. \Cref{fig:tran} shows the response. The output falls from its baseline of \SI{814.75}{\milli\volt} to \SI{545.34}{\milli\volt} at \SI{491.9}{\nano\second}, a swing of \SI{269.4}{\milli\volt}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{01_transient/tran_full_scale_54fC}
+  \caption{Full-scale transient (sim, TB-07): input current (top) and output (bottom). The second pulse starts about \SI{150}{\micro\second} after the first.}
+  \label{fig:tran}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Conversion gain.} $\SI{269.4}{\milli\volt}/\SI{54.42}{\femto\coulomb} = \SI{4.950}{\milli\volt\per\femto\coulomb}$ (sim), \SI{99.0}{\percent} of $1/\Cf$. The hand model with the saturated reset gives \SI{4.950}{\milli\volt\per\femto\coulomb} (\cref{sec:reset}). A linear resistor of the same small-signal value would give \SI{4.872}{\milli\volt\per\femto\coulomb}; the simulation shows the smaller loss of the saturated reset.
+  \item \textbf{Ramp linearity.} Sampled every \SI{25}{\nano\second}, the output falls by \SIrange{19.1}{20.3}{\milli\volt} per step over the whole \SI{269}{\milli\volt} excursion: constant within \SI{3}{\percent}, with no sign of compression or slew limit.
+  \item \textbf{Input current.} The current at the input shows spikes of about \SI{1.2}{\percent} at the \SI{1}{\nano\second} edges of the pulse, about \SI{20}{\nano\second} long. At the edge the loop has not yet responded, and $C_{\mathrm{in}}$ takes the charge for those \SI{20}{\nano\second}. Against a \SI{1.1}{\micro\second} peaking time they do not matter.
+\end{itemize}
+
+The recovery shows the two regimes of \cref{sec:reset}. The output first rises along a straight line at \SI{2.897}{\milli\volt\per\micro\second}, which gives $I_{\mathrm{sat}} = \Cf \times \SI{2.897}{\milli\volt\per\micro\second} = \SI{579.4}{\pico\ampere}$ against the hand $g_{ds}U_T = \SI{607.6}{\pico\ampere}$ (\SI{4.9}{\percent} apart). The last few tens of millivolts follow an exponential tail with $\tau = \SI{8.7}{\micro\second}$. The output returns to within \SI{0.6}{\milli\volt} of the baseline at \SI{127.2}{\micro\second}, \SI{126.8}{\micro\second} after the minimum. \Cref{fig:recovery} compares \cref{eq:trec} with the simulated points: with the simulated $I_{\mathrm{sat}}$ the model gives \SI{126.5}{\micro\second} and follows every point; with $g_{ds}U_T$ it is \SI{4.9}{\percent} fast. The recovery takes \SI{12.7}{\percent} of the \SI{1}{\milli\second} between events.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_recovery}
+  \caption{Recovery after the full-scale charge: \cref{eq:trec} with two values of $I_{\mathrm{sat}}$ (hand) against points read from TB-07 (sim). Above the dotted line the reset conducts a constant current.}
+  \label{fig:recovery}
+\end{figure}
+
+\section{Transimpedance and the value of the feedback resistance}
+\label{sec:ac}
+
+TB-08 drives the input with an AC current. \Cref{fig:ac} shows a flat transimpedance of \SI{152.42}{\deci\bel\ohm}, \SI{41.78}{\mega\ohm}, and a \SI{-3}{\deci\bel} frequency of \SI{18.528}{\kilo\hertz} (sim). The hand value from \cref{eq:zt} with $1/g_{ds11}$ and \SI{200}{\femto\farad} is \SI{18.60}{\kilo\hertz}. Read the other way, the simulated plateau and corner give $\Cf = \Afol/(2\pi R_f f_{3\mathrm{dB}}) = \SI{204.6}{\femto\farad}$, \SI{2.3}{\percent} above the drawn value.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{02_ac/ac_transimpedance}
+  \caption{Transimpedance from the input current to the output (sim, TB-08).}
+  \label{fig:ac}
+\end{figure}
+
+Four simulations give $R_f$ by four routes (\cref{tab:rf}). They span \SI{3.6}{\percent} around a mean of \SI{42.40}{\mega\ohm}. The DC sweep and the AC plateau measure the large-signal and small-signal resistance at the operating point and agree within \SI{0.4}{\percent}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Feedback resistance from four simulations.}
+  \label{tab:rf}
+  \small
+  \begin{tabular}{llr}
+    \toprule
+    Route & Source & $R_f$ \\
+    \midrule
+    DC sweep of the input current, $\Delta V_{\mathrm{out}}/\Delta I_{\mathrm{in}}$ & TB-12 & \SI{41.95}{\mega\ohm} \\
+    $1/g_{ds}$ of M11 at the operating point & TB-05 & \SI{42.57}{\mega\ohm} \\
+    Exponential tail of the recovery, $\tau\Afol/\Cf$ & TB-07 & \SI{43.29}{\mega\ohm} \\
+    AC transimpedance plateau & TB-08 & \SI{41.78}{\mega\ohm} \\
+    \midrule
+    Mean / spread (max $-$ min) & & \SI{42.40}{\mega\ohm} / \SI{3.6}{\percent} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Loop gain and stability}
+\label{sec:stb}
+
+TB-09 places the STB probe between the input node and the gate of M1 (\cref{sec:loop,fig:probe}). The probe must break both feedback paths, through $C_f$ and through M11, once, so every feedback element connects on the input side of the probe. \Cref{fig:stb} shows the loop gain at $C_d = \SI{2}{\pico\farad}$. Spectre's loop gain starts at \SI{180}{\degree} for negative feedback, so its \texttt{phaseMargin()} function returns \SI{-103.7}{\degree} and the phase margin is $\SI{-103.7}{\degree} + \SI{180}{\degree} = \SI{76.3}{\degree}$. The unity-gain frequency is \SI{20.41}{\mega\hertz} and the gain margin \SI{34}{\deci\bel}. A run at $C_d = \SI{10}{\pico\farad}$ (no screenshot) gave \SI{85.6}{\degree}, \SI{5.03}{\mega\hertz} and \SI{46}{\deci\bel}. The hand model of \cref{sec:loop}, fitted at \SI{2}{\pico\farad}, predicts \SI{86.6}{\degree} and \SI{5.005}{\mega\hertz} at \SI{10}{\pico\farad}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{03_stb/stb_loop_gain_Cd_2pF}
+  \caption{Loop gain, magnitude and phase, at $C_d = \SI{2}{\pico\farad}$ (sim, TB-09).}
+  \label{fig:stb}
+\end{figure}
+
+The plot gives a low-frequency loop gain of \SI{79.5}{\deci\bel} (read from the plot), \SI{1.6}{\deci\bel} above the hand $\Aol$ of \SI{77.88}{\deci\bel}. The marker at \SI{358.6}{\hertz} reads \SI{76.33}{\deci\bel}, \SI{3.1}{\deci\bel} below that plateau, with the phase about \SI{45}{\degree} below its low-frequency value: the first pole of the simulated loop sits near \SI{360}{\hertz}. \Cref{fig:loopgain} compares the simulated loop gain with \cref{eq:loop}. Above \SI{100}{\kilo\hertz} the two agree within \SI{2.2}{\deci\bel}, so $f_u$ and the phase margin match. Between \SI{2}{\kilo\hertz} and \SI{50}{\kilo\hertz} the hand model sits 5.7 to \SI{9.6}{\deci\bel} above the simulation, and its first pole sits at \SI{1.36}{\kilo\hertz} instead of \SI{360}{\hertz}. The mid-band loop gain of the simulation is about \SI{44}{\deci\bel} against the hand \SI{55.1}{\deci\bel}. \Cref{sec:open} discusses this difference; the report does not resolve it.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_loop_gain}
+  \caption{Loop gain at $C_d = \SI{2}{\pico\farad}$: \cref{eq:loop} (hand) against values read from \cref{fig:stb} (sim).}
+  \label{fig:loopgain}
+\end{figure}
+
+The difference has a small effect on the conversion gain. With \SI{44}{\deci\bel} in the band of the charge pulse, $1/T$ rises from \SI{0.18}{\percent} to about \SI{0.6}{\percent}, and \cref{eq:gain} drops from 4.950 to about \SI{4.93}{\milli\volt\per\femto\coulomb}, \SI{0.4}{\percent} below the simulation.
+
+TB-10 measures the input capacitance with an AC current into the input node: \SI{2.4}{\pico\farad} in the flat band from \SI{100}{\kilo\hertz} to \SI{10}{\mega\hertz}, against $C_d + c_{gs1} + c_{gd1} = \SI{2.55}{\pico\farad}$ from the operating point (\SI{6}{\percent}). Below about \SI{2}{\kilo\hertz} the reading rises because $R_f$ conducts there; that part is not a capacitance.
+
+\section{Noise}
+\label{sec:noise-sim}
+
+TB-06 places a voltage source in series with the gate of M1 and refers the output noise to it. Run A replaces M11 with an ideal \SI{50}{\mega\ohm} resistor; run B uses M11. \Cref{fig:noise} shows run B.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{04_noise/output_noise_mos_reset}\\[2mm]
+  \includegraphics[width=\textwidth]{04_noise/input_noise_mos_reset}
+  \caption{Output noise (top) and input-referred noise (bottom) with the MOS reset (sim, TB-06 run B). Markers at \SI{100}{\kilo\hertz} and \SI{4.786}{\mega\hertz}.}
+  \label{fig:noise}
+\end{figure}
+
+\subsection{White noise and noise gain}
+
+The input-referred noise flattens between \SI{1}{\mega\hertz} and \SI{10}{\mega\hertz} at \nVrtHz{8.708} (run B, at \SI{4.786}{\mega\hertz}) and \nVrtHz{8.717} (run A). The hand model gives \nVrtHz{7.29}, \SI{16}{\percent} low. M1 alone accounts for \nVrtHz{4.935}; the bias devices raise it through the mirrors. The model leaves out the cascodes, the factor $\alpha$ on the noise of M4, any excess noise of the short-channel cascode M2 and any deviation of $\gamma$ from 2/3 in moderate inversion; together these can explain the difference, but the report has not separated them.
+
+The ratio of output to input noise gives the noise gain: 9.87 at \SI{4.786}{\mega\hertz} and 10.24 at \SI{100}{\kilo\hertz} (run B), against 11 from \cref{eq:ng}. At \SI{100}{\kilo\hertz}, $R_f$ and $\Afol$ lower the hand value to 10.76. The remaining 5 to \SI{10}{\percent} is an open item (\cref{sec:open}).
+
+\subsection{Noise by device}
+
+\Cref{fig:noise-split} gives each device's share of the output noise power integrated from \SI{0.1}{\hertz} to \SI{1}{\giga\hertz}. M1, M6 and M8 lead in both runs, as \cref{eq:s} predicts. The ratio of the M6 share to the M1 share is 0.64 (sim) against 0.61 (hand) with the two correlated paths of M6; through M8 alone the hand ratio would be 0.98. For M8 the ratio is 0.28 (sim) against 0.21 (hand).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_noise_split}
+  \caption{Share of each device in the integrated output noise power (sim, TB-06). Totals: \SI{369.6}{\micro\volt} (run A) and \SI{359.5}{\micro\volt} (run B).}
+  \label{fig:noise-split}
+\end{figure}
+
+Integrated noise weighs every frequency up to \SI{1}{\giga\hertz} the same way, which a shaper does not. A spot noise summary at \SI{145}{\kilo\hertz}, near the band of a \SI{1.1}{\micro\second} shaper, gives a different order: M11 \SI{59.5}{\percent}, M1 \SI{14.8}{\percent}, M6 \SI{12.9}{\percent} and M8 \SI{4.6}{\percent} (sim; the setup records do not give its settings, and no screenshot exists). In the shaper's band the share of the reset is 4.5 times its integrated share of \SI{13.2}{\percent}. The flicker components of the same summary put the 1/f corner of the amplifier between 20 and \SI{30}{\kilo\hertz}; \cref{sec:enc} uses \SI{25}{\kilo\hertz}. Most of the flicker noise comes from M6: flicker noise scales with the inverse of the gate area, and M6 has a small fraction of the gate area of M1.
+
+The summaries also print a ``total input referred noise'' (\SI{6.86}{\milli\volt} and \SI{4.19}{\milli\volt}). These numbers are artefacts: near \SI{300}{\mega\hertz} the transfer function from the gate source to the output passes through a null, and the referral divides by almost zero there.
+
+\subsection{Noise of the reset}
+
+With the \SI{50}{\mega\ohm} resistor, the output noise below about \SI{5}{\kilo\hertz} sits on a plateau of about \nVrtHz{921} (read from the plot) against \nVrtHz{910} for $\sqrt{4kTR}$ at \SI{50}{\mega\ohm} (hand). The resistor's integrated contribution, \SI{143.2}{\micro\volt} (\SI{15.02}{\percent} of the run A power), matches $\sqrt{kT/\Cf} = \SI{143.9}{\micro\volt}$ from \cref{eq:ktc}.
+
+M11 gives less. Its plateau sits at about \nVrtHz{621} (read from the plot) against \nVrtHz{840} for $\sqrt{4kTR_f}$ at \SI{42.57}{\mega\ohm}, \SI{55}{\percent} of the expected power. Its integrated contribution is \SI{130.7}{\micro\volt}, \SI{82.4}{\percent} of the $kT/\Cf$ power. At $V_{DS} \approx 0$ a weak-inversion channel should show the thermal noise of its conductance, $4kT g_{ds}$, so both numbers fall short of the model, and by different amounts. The report keeps $4kT/R_f$ in the ENC of \cref{tab:enc} as an upper bound. Scaling that term by the integrated ratio, 0.825, lowers the total from \ele{172.0} to \ele{167.5}.
+
+\section{Process spread}
+\label{sec:mc}
+
+TB-11 and TB-12 run 200 Monte Carlo points with process and mismatch variation at \SI{25}{\celsius}. \Cref{fig:mc} shows the histograms and \cref{tab:mc} the statistics.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.49\textwidth]{05_monte_carlo/mc_phase_margin_200}\hfill
+  \includegraphics[width=0.49\textwidth]{05_monte_carlo/mc_rf_200}
+  \caption{Monte Carlo, 200 runs, process and mismatch (sim): phase margin (left, TB-11) and $R_f$ (right, TB-12).}
+  \label{fig:mc}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \caption{Monte Carlo statistics, 200 runs (sim).}
+  \label{tab:mc}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    & Mean & $\sigma$ & $\sigma/\mu$ & Skewness & Kurtosis & Jarque-Bera \\
+    \midrule
+    Phase margin & \SI{76.26}{\degree} & \SI{0.231}{\degree} & \SI{0.30}{\percent} & $-0.176$ & $-0.568$ & 3.72 \\
+    $R_f$ & \SI{41.97}{\mega\ohm} & \SI{1.84}{\mega\ohm} & \SI{4.39}{\percent} & 0.154 & $-0.160$ & 1.00 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Both means lie within \SI{0.06}{\percent} of the single-point values, and both distributions pass as Gaussian. The phase margin spreads by \SI{0.30}{\percent}: $\beta_\infty$ depends on $C_d$ and $\Cf$, and the simulation treats $C_d$ as an ideal capacitor. $R_f$ spreads by \SI{4.4}{\percent}. In weak inversion $R_f$ is an exponential function of the threshold voltage of M11, so a small threshold spread gives this much; the gate area of M11 sets the mismatch part. By the area law of \cite{pelgrom1998}, doubling the width and length of M11 keeps $R_f$ and would halve the mismatch part, to \SI{2.2}{\percent} if mismatch caused all of the spread. This run mixes process and mismatch; a mismatch-only run would split the two.
+
+\section{Temperature}
+\label{sec:temp}
+
+TB-13 sweeps the temperature with nominal devices (\cref{fig:rf-temp}). $R_f$ falls from \SI{69.44}{\mega\ohm} at \SI{-40}{\celsius} to \SI{34.82}{\mega\ohm} at \SI{60}{\celsius}, a factor of 1.99; from \SIrange{-20}{60}{\celsius} the factor is 1.69. $\ln R_f$ is linear in temperature ($R^2 = 0.9945$) with a slope of \SI{-0.690}{\percent\per\celsius}. The successive ratios shrink as the temperature rises, because $U_T$ grows with $T$ and weakens the exponential.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_rf_temperature}
+  \caption{$R_f$ against temperature (sim, TB-13) with an exponential fit (hand).}
+  \label{fig:rf-temp}
+\end{figure}
+
+The fit gives \SI{42.73}{\mega\ohm} at \SI{27}{\celsius} and \SI{43.32}{\mega\ohm} at \SI{25}{\celsius}, against \SI{41.95}{\mega\ohm} from the single-point DC sweep; the sweep did not record its own temperature. \Cref{tab:temp} carries the change into the ENC and the ballistic deficit. The other ENC terms stay at their \SI{27}{\celsius} values, so the table shows the effect of $R_f$ alone.
+
+\begin{table}[ht]
+  \centering
+  \caption{Effect of $R_f(T)$ (hand, from the TB-13 values). ENC at $T_S = \SI{1.1}{\micro\second}$. Recovery from \SI{269.4}{\milli\volt} to \SI{0.6}{\milli\volt}, \cref{eq:trec} with $I_{\mathrm{sat}} = U_T/R_f$.}
+  \label{tab:temp}
+  \small
+  \begin{tabular}{rrrrrrr}
+    \toprule
+    $T$ & $R_f$ & $\tau_f$ & $\eta$, \cref{eq:eta} & ENC of $R_f$ & Total ENC & Recovery \\
+    \midrule
+    \SI{-40}{\celsius} & \SI{69.44}{\mega\ohm} & \SI{13.89}{\micro\second} & 0.988 & \ele{64.2} & \ele{158.3} & \SI{235}{\micro\second} \\
+    \SI{-20}{\celsius} & \SI{58.79}{\mega\ohm} & \SI{11.76}{\micro\second} & 0.986 & \ele{72.7} & \ele{161.9} & \SI{187}{\micro\second} \\
+    \SI{0}{\celsius} & \SI{50.50}{\mega\ohm} & \SI{10.10}{\micro\second} & 0.984 & \ele{81.5} & \ele{166.0} & \SI{153}{\micro\second} \\
+    \SI{20}{\celsius} & \SI{44.02}{\mega\ohm} & \SI{8.80}{\micro\second} & 0.981 & \ele{90.4} & \ele{170.6} & \SI{127}{\micro\second} \\
+    \SI{40}{\celsius} & \SI{38.90}{\mega\ohm} & \SI{7.78}{\micro\second} & 0.979 & \ele{99.4} & \ele{175.5} & \SI{107}{\micro\second} \\
+    \SI{60}{\celsius} & \SI{34.82}{\mega\ohm} & \SI{6.96}{\micro\second} & 0.977 & \ele{108.4} & \ele{180.8} & \SI{92}{\micro\second} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Over \SIrange{-40}{60}{\celsius} the ENC changes by \SI{14}{\percent} and the linear-resistor $\eta$ stays above 0.976. The reset current $I_{\mathrm{sat}} = U_T/R_f$ falls at low temperature through both factors, so the recovery slows: \cref{eq:trec} gives \SI{235}{\micro\second} at \SI{-40}{\celsius} against \SI{121}{\micro\second} at \SI{27}{\celsius} (hand), still within the \SI{1}{\milli\second} between events.

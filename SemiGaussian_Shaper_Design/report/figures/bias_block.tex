@@ -1,0 +1,48 @@
+% Bias block of the low-noise shaper (circuitikz), arranged as the Cadence cell. Cadence device names.
+% No device sizes: each label gives the number of identical unit cells.
+\begin{circuitikz}[font=\small]
+\ctikzset{tripoles/mos style/arrows}
+\def\ySS{0}
+% diode M0 (gate on the right) and the tails M1 to M4 (gate on the left)
+\draw (0,0.8) node[nmos,xscale=-1,anchor=S](M0){};
+\draw (2.8,0.8) node[nmos,anchor=S](M1){};
+\draw (5.6,0.8) node[nmos,anchor=S](M2){};
+\draw (8.4,0.8) node[nmos,anchor=S](M3){};
+\draw (11.2,0.8) node[nmos,anchor=S](M4){};
+% heights: the gate line runs 0.4 above the drains, the pins 1.0 above the gate line
+\coordinate (busy) at ($(M0.D)+(0,0.4)$);
+\coordinate (topy) at ($(busy)+(0,1.0)$);
+% sources on VSS
+\draw (M0.S) -- (0,\ySS) -- (11.2,\ySS) -- (M4.S);
+\draw (M1.S) -- (2.8,\ySS);
+\draw (M2.S) -- (5.6,\ySS);
+\draw (M3.S) -- (8.4,\ySS);
+\fill (2.8,\ySS) circle(1.5pt) (5.6,\ySS) circle(1.5pt) (8.4,\ySS) circle(1.5pt);
+\node[below] at (5.6,\ySS) {$V_{\mathrm{SS}}$};
+% hops where the gate line crosses the drains of M1 to M3
+\node[jump crossing](j1) at (M1.D |- busy){};
+\node[jump crossing](j2) at (M2.D |- busy){};
+\node[jump crossing](j3) at (M3.D |- busy){};
+% drains to the pins
+\draw (M0.D) -- (M0.D |- topy) node[ocirc]{} node[above]{$I_{\mathrm{bias}}$};
+\draw (M1.D) -- (j1.south) (j1.north) -- (M1.D |- topy) node[ocirc]{} node[above]{OTA1};
+\draw (M2.D) -- (j2.south) (j2.north) -- (M2.D |- topy) node[ocirc]{} node[above]{OTA4};
+\draw (M3.D) -- (j3.south) (j3.north) -- (M3.D |- topy) node[ocirc]{} node[above]{OTA3};
+\draw (M4.D) -- (M4.D |- topy) node[ocirc]{} node[above]{OTA2};
+% gate line: starts at the drain of M0 (diode connection) and drops to every gate
+\coordinate (nd) at (M0.D |- busy);
+\coordinate (t0) at (M0.G |- busy);
+\coordinate (t1) at (M1.G |- busy);
+\coordinate (t2) at (M2.G |- busy);
+\coordinate (t3) at (M3.G |- busy);
+\coordinate (t4) at (M4.G |- busy);
+\draw (nd) -- (j1.west) (j1.east) -- (j2.west) (j2.east) -- (j3.west) (j3.east) -- (t4) -- (M4.G);
+\draw (t0) -- (M0.G) (t1) -- (M1.G) (t2) -- (M2.G) (t3) -- (M3.G);
+\fill (nd) circle(1.5pt) (t0) circle(1.5pt) (t1) circle(1.5pt) (t2) circle(1.5pt) (t3) circle(1.5pt);
+% device names and unit cells
+\node[left, align=right]  at ($(M0.center)+(-0.3,0)$) {M0\\4 units};
+\node[right, align=left] at ($(M1.center)+(0.3,0)$) {M1\\4 units};
+\node[right, align=left] at ($(M2.center)+(0.3,0)$) {M2\\2 units};
+\node[right, align=left] at ($(M3.center)+(0.3,0)$) {M3\\2 units};
+\node[right, align=left] at ($(M4.center)+(0.3,0)$) {M4\\4 units};
+\end{circuitikz}

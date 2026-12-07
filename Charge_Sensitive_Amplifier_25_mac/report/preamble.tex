@@ -1,0 +1,51 @@
+% Preamble of the charge-sensitive amplifier report
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{per-mode=symbol, range-phrase={ to }}
+\DeclareSIUnit{\ohm}{\Omega}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\graphicspath{{figures/}{../Plots_CSA/}}
+\usepackage{xcolor}
+\usepackage[american]{circuitikz}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{references.bib}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=green!40!black,
+  urlcolor=blue!60!black
+}
+% No PDF metadata: no info dictionary, no trailer ID, no pdfTeX keys
+\pdfomitinfodict=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\usepackage[nameinlink,capitalise]{cleveref}
+% File paths: typewriter, may break after / and _
+\urlstyle{tt}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_}
+
+% Notation helpers
+\newcommand{\VDD}{V_{\mathrm{DD}}}
+\newcommand{\VSS}{V_{\mathrm{SS}}}
+\newcommand{\Vout}{V_{\mathrm{out}}}
+\newcommand{\Gm}{G_m}
+\newcommand{\Afol}{A_{\mathrm{fol}}}
+\newcommand{\Aol}{A_{\mathrm{ol}}}
+\newcommand{\Rf}{R_f}
+\newcommand{\Cf}{C_f}
+\newcommand{\Cd}{C_d}
+\newcommand{\ele}[1]{\num{#1}\,\ensuremath{\mathrm{e}^{-}}}
+\newcommand{\nVrtHz}[1]{\SI{#1}{\nano\volt}/\ensuremath{\sqrt{\mathrm{Hz}}}}
+\usetikzlibrary{calc}

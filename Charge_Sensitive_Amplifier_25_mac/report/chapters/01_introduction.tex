@@ -1,0 +1,56 @@
+\chapter{Introduction}
+\label{ch:intro}
+
+\section{The charge-sensitive amplifier}
+
+A reverse-biased silicon PIN or strip detector turns the energy that a photon or particle deposits into free charge, one electron-hole pair per \SI{3.6}{\electronvolt} \cite{spieler2005}. The charge reaches the electrode as a current pulse a few hundred nanoseconds long. The CSA integrates that pulse on a feedback capacitor $C_f$ and gives an output step of $-Q/C_f$. A shaping filter after the CSA limits the bandwidth and sets the signal-to-noise ratio; a feedback resistor $R_f$ in parallel with $C_f$ discharges the capacitor between events and carries the detector leakage current.
+
+Three properties of the CSA matter for the channel. The conversion gain sets the signal at the shaper. The input-referred noise, together with the total capacitance at the input, sets the equivalent noise charge (ENC), the input charge that gives a signal equal to the rms noise. The loop gain and phase margin set how well the input holds a virtual ground and how the output settles.
+
+\section{Goal of this work}
+
+The design starts from the folded-cascode CSA of Fig.~6.1 in \cite{noulis2009}, fabricated in AMS \SI{0.35}{\micro\meter} CMOS and measured at $\pm\SI{1.65}{\volt}$. Version 1 moves that circuit to the \SI{2.5}{\volt} thick-oxide NMOS and PMOS devices of a TSMC \SI{65}{\nano\meter} process (the ``25\_mac'' device family in the folder name) on a $\pm\SI{1.25}{\volt}$ supply, \SI{24}{\percent} less than the reference. Version 2 fixes the problems that the first simulations of version 1 exposed.
+
+This report presents version 2: the circuit, the choices behind it and their effect, a hand analysis, and the schematic simulations. It is Part 1 of 2. Part 2 will cover the layout and the post-layout verification.
+
+\section{Specification}
+
+\Cref{tab:spec} lists the specification. It follows Table~6.1 of \cite{noulis2009} with two changes: the shaper order is $n = 3$ instead of $n = 2$, and the peaking time is \SI{1.1}{\micro\second} instead of \SI{1}{\micro\second}. Both match the semi-Gaussian shaper that follows this CSA in the readout chain (the shaper report in the same repository). The reference gives the shaping time as $\tau_s = n\tau_0$; for a CR-(RC)$^n$ shaper with equal time constants $\tau_0$, the peaking time is $n\tau_0$, so this report treats $\tau_s$ as the peaking time $T_S$.
+
+\begin{table}[ht]
+  \centering
+  \caption{Specification. Table 6.1 of \cite{noulis2009} unless marked.}
+  \label{tab:spec}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    Parameter & Value \\
+    \midrule
+    Detector & Si PIN or strip, fully depleted \\
+    Detector capacitance $C_d$ & \SIrange{2}{10}{\pico\farad} \\
+    Detector leakage current $I_{\mathrm{leak}}$ & \SI{10}{\pico\ampere} \\
+    Largest charge per event & \num{310000} e$^-$ = \SI{49.67}{\femto\coulomb} \\
+    Typical charge per event & \num{42000} e$^-$ = \SI{6.73}{\femto\coulomb} (Table 4.1 of \cite{noulis2009}) \\
+    Collection time (\SI{90}{\percent} of the charge) & \SI{300}{\nano\second} \\
+    Time between events & \SI{1}{\milli\second} \\
+    Shaper & semi-Gaussian CR-(RC)$^3$, $T_S = \SI{1.1}{\micro\second}$ (this work) \\
+    ENC & $< \ele{300}$ \\
+    Power per channel & $< \SI{8}{\milli\watt}$ \\
+    Temperature & \SI{25}{\celsius} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The largest charge, \num{310000} electrons, is a dynamic-range requirement. In silicon it corresponds to \SI{1.12}{\mega\electronvolt} at \SI{3.6}{\electronvolt} per pair, far above the energy range in which a thin silicon detector absorbs X-rays. The channel must not saturate on such an event. The noise sets the low end of the range: an ENC of 300 electrons is \SI{1.08}{\kilo\electronvolt} rms. The ratio of the two, \num{1033} or \SI{60.3}{\deci\bel}, is the dynamic range the specification asks for.
+
+\section{Conditions and sources of the numbers}
+
+All simulations use Cadence Spectre with the nominal device models of the process and a $\pm\SI{1.25}{\volt}$ supply. The single-point runs did not record their temperature. The hand analysis assumes the simulator default of \SI{27}{\celsius}; the Monte Carlo runs used \SI{25}{\celsius}. The input network is a current source in parallel with $C_d = \SI{2}{\pico\farad}$, and a \SI{10}{\pico\ampere} DC source models the leakage. A \SI{1}{\pico\farad} capacitor loads the output.
+
+Every number in this report states its source: schematic simulation (sim), hand calculation (hand), or the reference \cite{noulis2009}. The hand values start from the simulated DC operating point of version 2, and each derivation in \cref{ch:theory} names the transconductances $g_m$ and output conductances $g_{ds}$ it uses. Values marked ``read from the plot'' come from reading a curve on a saved plot without a marker; they carry about \SI{0.5}{\deci\bel} or a few percent of uncertainty.
+
+The simulations and screenshots use the device names of \cref{fig:schematic}: M11 is the reset transistor and M12 is the diode that biases M9. \Cref{app:testbenches} describes each simulation setup, and the folder \path{Plots_CSA} holds every saved plot.
+
+\section{Structure of the report}
+
+\Cref{ch:v1} describes version 1, the port of the reference, and the problems its first simulations exposed. \Cref{ch:v2} describes the changes of version 2, the reasons for them and the final circuit. \Cref{ch:theory} derives the hand model. \Cref{ch:results} compares each simulation with the hand model. \Cref{ch:conclusions} sums up and lists the next steps, the proposed improvements and the open items. \Cref{app:testbenches} gives the testbenches.

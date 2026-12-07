@@ -1,0 +1,37 @@
+\chapter*{Summary}
+\addcontentsline{toc}{chapter}{Summary}
+
+A charge-sensitive amplifier (CSA), the first stage of a radiation-detector readout, integrates the charge freed in the detector on a small feedback capacitor. This work starts from a published folded-cascode CSA, fabricated and measured in a \SI{0.35}{\micro\meter} process at $\pm\SI{1.65}{\volt}$ \cite{noulis2009}, and moves it to the \SI{2.5}{\volt} thick-oxide devices of a TSMC \SI{65}{\nano\meter} process at $\pm\SI{1.25}{\volt}$.
+
+Version 1 keeps the topology of the reference and sizes every transistor again for the new process and supply. Its first simulations gave \SI{44}{\percent} of the ideal conversion gain and exposed four problems: a feedback resistance of \SI{1.23}{\mega\ohm}, which removed charge while it arrived; body effect in the source follower; a follower current source at the edge of saturation; and an output that moved toward that limit. Version 2 fixes all four. A higher gate bias on the reset transistor raises the feedback resistance to \SI{42}{\mega\ohm}, the follower has its bulk on its source, a separate reference biases the follower's current source, and the detector polarity makes the output fall.
+
+The hand analysis of version 2 covers the conversion gain, the open-loop and loop gain, the phase margin, the MOS reset, the noise and the equivalent noise charge (ENC) for a CR-(RC)$^3$ shaper, with shape factors from closed forms derived here. Each result of the Cadence Spectre simulations appears next to its hand value.
+
+Version 2 gives \SI{4.95}{\milli\volt\per\femto\coulomb}, \SI{99.0}{\percent} of the ideal $1/C_f$, on \SI{97.8}{\micro\watt}. The MOS reset discharges the feedback capacitor at a constant current for the first \SI{62}{\percent} of the swing and then acts as a resistor; a model of the two regimes reproduces the simulated recovery of \SI{127}{\micro\second} within \SI{0.3}{\percent}. The phase margin is \SI{76.3}{\degree} at the worst-case detector capacitance of \SI{2}{\pico\farad} and varies by \SI{0.3}{\percent} ($\sigma$) over 200 Monte Carlo runs. The feedback resistance varies by \SI{4.4}{\percent} ($\sigma$) over the same runs and by a factor of 1.99 from \SIrange{-40}{60}{\celsius}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Main results of version 2. Schematic simulation (sim) at nominal devices and $\pm\SI{1.25}{\volt}$ unless marked hand. Detector capacitance $C_d = \SI{2}{\pico\farad}$, load \SI{1}{\pico\farad}.}
+  \label{tab:key}
+  \small
+  \begin{tabularx}{\textwidth}{Xll}
+    \toprule
+    Quantity & Simulation & Hand \\
+    \midrule
+    Conversion gain & \SI{4.95}{\milli\volt\per\femto\coulomb} & \SI{4.950}{\milli\volt\per\femto\coulomb} \\
+    Output swing for \SI{54.42}{\femto\coulomb} & \SI{269.4}{\milli\volt} & \\
+    Recovery after full scale (to \SI{0.6}{\milli\volt}) & \SI{127}{\micro\second} & \SI{126.5}{\micro\second} \\
+    Feedback resistance $R_f$ & \SI{41.95}{\mega\ohm} (DC sweep) & \SI{42.57}{\mega\ohm} ($1/g_{ds}$) \\
+    Low-frequency loop gain & \SI{79.5}{\deci\bel} (read from plot) & \SI{77.9}{\deci\bel} \\
+    Phase margin, $C_d$ = \SI{2}{} / \SI{10}{\pico\farad} & \SI{76.3}{\degree} / \SI{85.6}{\degree} & -- / \SI{86.6}{\degree} \\
+    Unity-gain frequency, $C_d$ = \SI{2}{} / \SI{10}{\pico\farad} & \SI{20.41}{} / \SI{5.03}{\mega\hertz} & -- / \SI{5.01}{\mega\hertz} \\
+    Input-referred white noise & \nVrtHz{8.708} & \nVrtHz{7.29} \\
+    ENC, CR-(RC)$^3$, $T_S = \SI{1.1}{\micro\second}$ & & \ele{172} (from the simulated noise) \\
+    $\sigma/\mu$ of the phase margin / of $R_f$ (200 runs) & \SI{0.30}{\percent} / \SI{4.39}{\percent} & \\
+    $R_f(\SI{-40}{\celsius})/R_f(\SI{60}{\celsius})$ & 1.99 & \\
+    Power, $(\VDD - \VSS) I_{\mathrm{VDD}}$ & \SI{97.8}{\micro\watt} (operating point) & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The main open item is the loop gain at low frequency. Between \SI{2}{\kilo\hertz} and \SI{50}{\kilo\hertz} the simulation sits 5.7 to \SI{9.6}{\deci\bel} below the hand model, and its first pole sits near \SI{360}{\hertz} instead of \SI{1.36}{\kilo\hertz}. Above \SI{100}{\kilo\hertz} the two agree within \SI{2.2}{\deci\bel}. \Cref{sec:open} lists this and the other differences between hand and simulation that the report does not resolve.

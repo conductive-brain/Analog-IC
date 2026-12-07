@@ -1,0 +1,43 @@
+\chapter{Version 1: the port of the reference}
+\label{ch:v1}
+
+\section{The reference design}
+
+Version 1 starts from the CSA of Fig.~6.1 in \cite{noulis2009}. An NMOS input transistor, with its source on ground, drives a folded cascode: a PMOS cascode with its gate on ground folds the signal current into the high-impedance node X, and an NMOS cascode with its gate on ground sits on a current sink below X. The feedback capacitor $C_f$ connects the input to X. A PMOS source follower buffers X to the output, and a single PMOS transistor between the output and the input, with its gate on a fixed bias, acts as the feedback resistor. One reference current sets every gate voltage through a PMOS diode and an NMOS diode. \Cref{fig:schematic} in \cref{ch:v2} shows the same topology with the changes of version 2.
+
+\section{What the port changed}
+
+The port kept the topology, the \SI{200}{\femto\farad} feedback capacitor and the single-PMOS reset, and changed four things:
+\begin{itemize}
+  \item the process: the \SI{2.5}{\volt} thick-oxide devices of TSMC \SI{65}{\nano\meter} instead of AMS \SI{0.35}{\micro\meter};
+  \item the supply: $\pm\SI{1.25}{\volt}$ instead of $\pm\SI{1.65}{\volt}$;
+  \item the bias current: \SI{5}{\micro\ampere} instead of \SI{10}{\micro\ampere};
+  \item every transistor size, which came from a headroom budget at the lower supply and not from scaling the \SI{0.35}{\micro\meter} sizes.
+\end{itemize}
+
+In version 1 the follower's current source M9 took its gate voltage from the main PMOS mirror, the node pbias that also drives M6, M7 and M8. The bulk of the follower M10 sat on $\VDD$. The first testbench injected the detector current into the input node, as for a detector that collects electrons, so the output rose with the signal.
+
+\section{First simulations}
+
+A first transient (TB-02) injected \SI{335}{\nano\ampere} for \SI{30}{\nano\second}, \SI{10.05}{\femto\coulomb}. The output rose by \SI{22.32}{\milli\volt}: \SI{2.221}{\milli\volt\per\femto\coulomb}, \SI{44}{\percent} of $1/\Cf$ (sim, \cref{fig:early-tran}). The first AC run (TB-01) showed a transimpedance plateau of about \SI{118}{\deci\bel\ohm} (read from the plot), under \SI{1}{\mega\ohm}. The design record puts the feedback resistance of version 1 at \SI{1.23}{\mega\ohm}, so $\tau_f = R_f \Cf \approx \SI{245}{\nano\second}$.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{07_early/tran_10fC_cursors}
+  \caption{Version 1: response to a \SI{10.05}{\femto\coulomb} test charge (sim, TB-02). The detector current flows into the input, so the output rises.}
+  \label{fig:early-tran}
+\end{figure}
+
+\section{Problems found}
+\label{sec:v1-problems}
+
+The simulations of version 1 exposed four problems. Each one led to a change in version 2 (\cref{ch:v2}).
+
+\begin{enumerate}
+  \item \textbf{The feedback resistance was too low.} With $\tau_f \approx \SI{245}{\nano\second}$, shorter than the \SI{300}{\nano\second} collection time of the specification, the reset removed charge while it arrived. For a \SI{330}{\nano\second} pulse, \cref{eq:eta} gives $\eta = 0.375$: the output would reach \SI{37.5}{\percent} of $Q/\Cf$. A low $R_f$ also costs noise: by \cref{eq:ieq}, \SI{1.23}{\mega\ohm} matches the shot noise of a \SI{42}{\nano\ampere} leakage, 4200 times the specified \SI{10}{\pico\ampere}.
+  \item \textbf{Body effect in the follower.} With its bulk on $\VDD$, the source of M10 moved with the signal, and its body transconductance $g_{mb10}$ opposed $g_{m10}$ (\cref{eq:afol-mb}).
+  \item \textbf{M9 sat at the edge of saturation.} The reset holds the output at the input level, the gate-source voltage of M1, about \SI{815}{\milli\volt}. That fixes the drain-source voltage of M9 at about \SI{435}{\milli\volt}, and M9 shared the gate drive of the main mirror. M9 ran close to the triode region, with $g_{ds9} = \SI{1.351}{\micro\siemens}$ (sim), and lowered the follower gain to 0.981 (hand, \cref{eq:afol}).
+  \item \textbf{The output moved toward that limit.} A rising output reduces the drain-source voltage of M9 further, so the signal itself pushed M9 into the triode region.
+\end{enumerate}
+
+The short $\tau_f$ and the follower body effect both lowered the gain of the \SI{10.05}{\femto\coulomb} test. The records do not split the loss between the two.

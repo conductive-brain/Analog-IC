@@ -1,0 +1,307 @@
+\chapter{Hand analysis}
+\label{ch:theory}
+
+This chapter builds the hand model of version 2 from its simulated DC operating point (TB-05). Each step names the small-signal parameters it uses: the transconductances $g_m$ and the output conductances $g_{ds}$, with $r_o = 1/g_{ds}$. The values are rounded.
+
+\section{Conversion gain}
+\label{sec:gain}
+
+A charge $Q$ collected in a time $T_c$ moves through $C_f$ into node X, and the follower copies X to the output. The output step is
+\begin{equation}
+  \Vout = -\frac{Q}{\Cf}\,\Afol \left(1 - \frac{1}{T}\right) \eta ,
+  \label{eq:gain}
+\end{equation}
+where $\Afol$ is the follower gain, $T$ the loop gain in the band of the charge pulse and $\eta \le 1$ the fraction of the charge that the reset has not yet removed when the output reaches its peak (the ballistic deficit). With $\Afol = 1$, $T \to \infty$ and $\eta = 1$ the gain is $1/\Cf = \SI{5}{\milli\volt\per\femto\coulomb}$. The next sections compute the three factors.
+
+\section{Open-loop gain}
+\label{sec:aol}
+
+The folded cascode has one high-impedance node, X. In Norton form, a short-circuit transconductance $\Gm$ drives the resistance $R_X$ at X. Looking up from X, M2 is a cascode whose source sees $r_A = r_{o1} \parallel r_{o8}$; looking down, M3 is a cascode on the output resistance of M4:
+\begin{align}
+  R_{\mathrm{up}} &= r_{o2}\left(1 + g_{m2} r_A\right) + r_A , \qquad r_A = r_{o1} \parallel r_{o8} , \label{eq:rup} \\
+  R_{\mathrm{dn}} &= r_{o3}\left(1 + g_{m3} r_{o4}\right) + r_{o4} . \label{eq:rdn}
+\end{align}
+M1 and M8 load node A with $g_{ds1} = \SI{2.521}{\micro\siemens}$ and $g_{ds8} = \SI{1.498}{\micro\siemens}$, so $r_A = \SI{248.8}{\kilo\ohm}$. The cascode M2 runs at $g_{m2} = \SI{92.44}{\micro\siemens}$ and $g_{ds2} = \SI{1.303}{\micro\siemens}$ ($r_{o2} = \SI{767.5}{\kilo\ohm}$). With $g_{m2} r_A = 23.0$, \cref{eq:rup} gives $R_{\mathrm{up}} = \SI{18.67}{\mega\ohm}$. Below X, M3 runs at $g_{m3} = \SI{67.47}{\micro\siemens}$ and $g_{ds3} = \SI{279.6}{\nano\siemens}$ ($r_{o3} = \SI{3.577}{\mega\ohm}$) on M4 with $g_{ds4} = \SI{413.4}{\nano\siemens}$ ($r_{o4} = \SI{2.419}{\mega\ohm}$). With $g_{m3} r_{o4} = 163.2$, \cref{eq:rdn} gives $R_{\mathrm{dn}} = \SI{589.7}{\mega\ohm}$. In parallel the two give $R_X = R_{\mathrm{up}} \parallel R_{\mathrm{dn}} = \SI{18.10}{\mega\ohm}$. $R_{\mathrm{dn}}$ is 32 times $R_{\mathrm{up}}$, so the M2 branch sets the gain.
+
+The signal current of M1 divides at node A between $r_A$ and the source of M2. With X shorted to AC ground, the source of M2 presents $r_{o2}/(1 + g_{m2} r_{o2})$:
+\begin{equation}
+  \Gm = \alpha\, g_{m1} , \qquad \alpha = \frac{r_A}{r_A + r_{o2}/\left(1 + g_{m2} r_{o2}\right)} .
+  \label{eq:gm}
+\end{equation}
+The source of M2 presents $r_{o2}/(1 + g_{m2} r_{o2}) = \SI{10.67}{\kilo\ohm}$ against $r_A = \SI{248.8}{\kilo\ohm}$, so $\alpha = 0.959$. With $g_{m1} = \SI{453.7}{\micro\siemens}$, $\Gm = \SI{435.0}{\micro\siemens}$.
+
+The PMOS follower has its bulk on its source (\cref{sec:changes}), so the body-effect term of \cref{eq:afol-mb} drops out. With $g_{m10} = \SI{78.34}{\micro\siemens}$, $g_{ds10} = \SI{173.3}{\nano\siemens}$ and $g_{ds9} = \SI{202.6}{\nano\siemens}$:
+\begin{equation}
+  \Afol = \frac{g_{m10}}{g_{m10} + g_{ds10} + g_{ds9}} = 0.9952 .
+  \label{eq:afol}
+\end{equation}
+The open-loop gain from the gate of M1 to the output is the product of the three factors:
+\begin{equation}
+  \Aol = \Gm R_X \Afol = \SI{435.0}{\micro\siemens} \times \SI{18.10}{\mega\ohm} \times 0.9952 = 7835 = \SI{77.88}{\deci\bel} .
+  \label{eq:aol}
+\end{equation}
+
+\section{Loop gain and stability}
+\label{sec:loop}
+
+The loop analysis breaks the loop at the gate of M1, where the STB probe of the simulation sits (\cref{app:testbenches}). Every feedback element ($C_d$, $C_f$, M11 and the input sources) connects to the IN side of the break; only the gate of M1 sits on the other side.
+
+\subsection{High frequency: unity-gain frequency and phase margin}
+
+At high frequency $C_f$ sets the feedback. The capacitance at the input is $C_{\mathrm{in}} = C_d + c_{gs1} + c_{gd1}$. The gate capacitances of M1 add $c_{gs1} + c_{gd1} = \SI{552.5}{\femto\farad}$ (sim), so $C_{\mathrm{in}} = \SI{2552.5}{\femto\farad}$ at $C_d = \SI{2}{\pico\farad}$. A voltage at X returns to the gate through the divider of $C_f$ and $C_{\mathrm{in}}$, and X sees $C_f$ in series with $C_{\mathrm{in}}$ as a load next to its own capacitance $C_X$:
+\begin{equation}
+  \beta_\infty = \frac{\Cf}{\Cf + C_{\mathrm{in}}} , \qquad
+  f_u = \frac{\Gm\,\beta_\infty}{2\pi\left(C_X + \dfrac{\Cf C_{\mathrm{in}}}{\Cf + C_{\mathrm{in}}}\right)} .
+  \label{eq:fu}
+\end{equation}
+At \SI{2}{\pico\farad}, $\beta_\infty = 0.0727$. The operating point gives no capacitance for node X, so the hand model takes $C_X$ from the simulated $f_u = \SI{20.41}{\mega\hertz}$: $C_X = \SI{61.0}{\femto\farad}$. That value then predicts the other detector capacitance: at $C_d = \SI{10}{\pico\farad}$, $\beta_\infty = 0.0186$ and \cref{eq:fu} gives \SI{5.005}{\mega\hertz} (hand) against \SI{5.03}{\mega\hertz} (sim).
+
+For the phase, the hand model lumps every pole above $f_u$ into one effective pole $f_{p2}$:
+\begin{equation}
+  \mathrm{PM} = \SI{90}{\degree} - \arctan\frac{f_u}{f_{p2}} .
+  \label{eq:pm}
+\end{equation}
+The simulated \SI{76.3}{\degree} at \SI{2}{\pico\farad} gives $f_{p2} = \SI{83.7}{\mega\hertz}$. With that pole, \cref{eq:pm} predicts \SI{86.6}{\degree} at \SI{10}{\pico\farad} (hand) against \SI{85.6}{\degree} (sim). A pole at \SI{83.7}{\mega\hertz} at the source of M2 corresponds to $g_{m2}/(2\pi f_{p2}) = \SI{175.7}{\femto\farad}$ at node A, the drain of the wide input device M1. A larger $C_d$ lowers $\beta_\infty$ and $f_u$ and moves the crossover away from $f_{p2}$, so \SI{2}{\pico\farad} is the worst case for the phase margin.
+
+\subsection{Low frequency}
+
+Below about \SI{20}{\kilo\hertz} the reset also feeds back: the follower copies X to OUT, and M11 returns OUT to IN through $R_f$. Solving the IN node with both paths gives the loop gain
+\begin{equation}
+  T(s) = \frac{\Gm R_X}{\left(1 + s/\omega_a\right)\left(1 + s/\omega_{p2}\right)} \cdot
+         \frac{\Afol + s R_f \Cf}{1 + s R_f\left(\Cf + C_{\mathrm{in}}\right)} ,
+  \qquad \omega_a = \frac{1}{R_X\left(C_X + \dfrac{\Cf C_{\mathrm{in}}}{\Cf + C_{\mathrm{in}}}\right)} .
+  \label{eq:loop}
+\end{equation}
+At DC, $T(0) = \Aol = \SI{77.88}{\deci\bel}$. With $R_f = \SI{42.57}{\mega\ohm}$ (\cref{sec:reset}), the feedback path has a pole at $1/(2\pi R_f(\Cf + C_{\mathrm{in}})) = \SI{1.358}{\kilo\hertz}$ and a zero at $\Afol/(2\pi R_f \Cf) = \SI{18.60}{\kilo\hertz}$; the amplifier pole sits at $\omega_a/2\pi = \SI{35.7}{\kilo\hertz}$. Between the zero and $f_u$, $C_f$ alone sets the feedback and the follower drops out of the loop: the mid-band loop gain is $\Gm R_X \beta_\infty = 572$ (\SI{55.1}{\deci\bel}). The charge pulse lies in this band, so $1/T = \SI{0.175}{\percent}$ in \cref{eq:gain}.
+
+The follower adds a pole at $g_{m10}/(2\pi C_L) = \SI{12.47}{\mega\hertz}$ at the output. It lies below $f_u$ but outside the $C_f$ loop, so it delays the output and costs the loop little phase. The follower can pull the output up no faster than the current of M9, \SI{4.67}{\micro\ampere} (sim), charges the load, $I_{D9}/C_L = \SI{4.67}{\volt\per\micro\second}$; a falling output turns M10 on harder and has no such limit.
+
+\section{The MOS reset}
+\label{sec:reset}
+
+\subsection{Two regimes}
+
+M11 sits in weak inversion with its gate at $V_{b1}$ and its source on IN, which the loop holds at \SI{814.9}{\milli\volt}. Its gate-source voltage stays fixed, and the weak-inversion drain current depends on the voltage $V = V_{\mathrm{IN}} - V_{\mathrm{OUT}}$ across it as
+\begin{equation}
+  I = I_{\mathrm{sat}} \left(1 - e^{-V/U_T}\right) , \qquad U_T = \frac{kT}{q} = \SI{25.86}{\milli\volt} ,
+  \label{eq:weak}
+\end{equation}
+where $I_{\mathrm{sat}}$ is an exponential function of the gate-source voltage. This form is an assumption of the hand model; the transient of \cref{sec:tran} tests it. Near $V = 0$ the device is a resistor, and its slope fixes $I_{\mathrm{sat}}$:
+\begin{equation}
+  g_{ds} = \left.\frac{dI}{dV}\right|_{V=0} = \frac{I_{\mathrm{sat}}}{U_T}
+  \quad\Rightarrow\quad I_{\mathrm{sat}} = g_{ds} U_T , \qquad R_f = \frac{1}{g_{ds}} .
+  \label{eq:isat}
+\end{equation}
+With $g_{ds11} = \SI{23.49}{\nano\siemens}$ (sim): $R_f = \SI{42.57}{\mega\ohm}$, $\tau_f = R_f \Cf = \SI{8.51}{\micro\second}$ and $I_{\mathrm{sat}} = \SI{607.6}{\pico\ampere}$.
+
+For $V$ above about $4U_T = \SI{103.5}{\milli\volt}$ the exponential term drops below \SI{2}{\percent} and M11 conducts a constant $I_{\mathrm{sat}}$: the output recovers along a straight line of slope $I_{\mathrm{sat}}/\Cf = \SI{3.04}{\milli\volt\per\micro\second}$. Below $4U_T$ the device turns back into the resistor $R_f$ and the recovery ends in an exponential tail with time constant $\tau_f$. After the full-scale swing of \SI{269.4}{\milli\volt}, \SI{61.6}{\percent} of the swing discharges at constant current. The same limit caps the DC current that M11 can carry: a detector leakage above $I_{\mathrm{sat}}$, about \SI{0.6}{\nano\ampere}, would saturate the reset and drive the output away from its bias. The specified \SI{10}{\pico\ampere} is 60 times below that limit.
+
+\subsection{Recovery time}
+
+With $\Cf\,dV/dt = -I$ and \cref{eq:weak}, the time to fall from $V_0$ to $V_1$ is
+\begin{equation}
+  t = \tau_f \left[\ln\left(e^{V_0/U_T} - 1\right) - \ln\left(e^{V_1/U_T} - 1\right)\right] , \qquad \tau_f = \frac{\Cf U_T}{I_{\mathrm{sat}}} = R_f \Cf .
+  \label{eq:trec}
+\end{equation}
+The equation neglects the follower gain, \SI{0.5}{\percent} from unity. From \SI{269.4}{\milli\volt} to \SI{0.6}{\milli\volt} it gives \SI{120.6}{\micro\second} with $I_{\mathrm{sat}} = g_{ds}U_T$. The transient of \cref{sec:tran} measures the slope of the linear part; that slope gives $I_{\mathrm{sat}} = \SI{579.4}{\pico\ampere}$ and a recovery of \SI{126.5}{\micro\second}.
+
+\subsection{Ballistic deficit and conversion gain}
+
+The reset removes part of the charge as it arrives. For a linear resistor and a rectangular current of length $T_c$,
+\begin{equation}
+  \eta = \frac{1 - e^{-x}}{x} , \qquad x = \frac{T_c}{\tau_f} ,
+  \label{eq:eta}
+\end{equation}
+which gives $\eta = 0.981$ for $T_c = \SI{330}{\nano\second}$ and $\tau_f = \SI{8.51}{\micro\second}$. The MOS reset loses less. After the first few tens of millivolts it saturates and removes at most $I_{\mathrm{sat}}$:
+\begin{equation}
+  1 - \eta \le \frac{I_{\mathrm{sat}} T_c}{Q} ,
+  \label{eq:loss}
+\end{equation}
+\SI{0.351}{\percent} for the full-scale \SI{54.42}{\femto\coulomb} with the measured $I_{\mathrm{sat}}$ of \SI{579.4}{\pico\ampere}, so $\eta = 0.9965$. With $\Afol$ from \cref{eq:afol}, $T$ from \cref{sec:loop} and this $\eta$, \cref{eq:gain} becomes
+\begin{equation}
+  \begin{split}
+    \Vout &= -\frac{Q}{\Cf}\,\Afol \left(1 - \frac{1}{T}\right) \eta \\
+          &= -\frac{Q}{\SI{200}{\femto\farad}} \times 0.9952 \times \left(1 - \frac{1}{572}\right) \times 0.9965 \\
+          &= -Q \times \SI{5}{\milli\volt\per\femto\coulomb} \times 0.9952 \times 0.99825 \times 0.9965 \\
+          &= -Q \times \SI{4.950}{\milli\volt\per\femto\coulomb} .
+  \end{split}
+  \label{eq:gain-final}
+\end{equation}
+For the full-scale \SI{54.42}{\femto\coulomb} this gives \SI{269.4}{\milli\volt}, the swing TB-07 simulates (\cref{sec:tran}), and the specified \SI{49.67}{\femto\coulomb} gives \SI{245.8}{\milli\volt}. With no reset loss ($\eta = 1$) the gain would be \SI{4.967}{\milli\volt\per\femto\coulomb}; a linear resistor of the same small-signal value ($\eta = 0.981$, \cref{eq:eta}) would give \SI{4.872}{\milli\volt\per\femto\coulomb}.
+
+\section{Transimpedance}
+\label{sec:zt}
+
+For a small-signal input current, the input node holds a virtual ground. The current splits between $R_f$, which ends on OUT, and $C_f$, which ends on X with $V_{\mathrm{OUT}} = \Afol V_X$:
+\begin{equation}
+  Z_T(s) = \frac{\Vout}{I_{\mathrm{in}}} = -\frac{R_f}{1 + s R_f \Cf/\Afol} , \qquad
+  f_{3\mathrm{dB}} = \frac{\Afol}{2\pi R_f \Cf} .
+  \label{eq:zt}
+\end{equation}
+The plateau gives $R_f$, and the corner then gives $\Cf$. With $R_f = 1/g_{ds11}$ and $\Cf = \SI{200}{\femto\farad}$, $f_{3\mathrm{dB}} = \SI{18.60}{\kilo\hertz}$ (hand). The same time constant, $R_f\Cf/\Afol$, sets the exponential tail of the transient, which gives a third route to $R_f$.
+
+\section{Noise}
+\label{sec:noise}
+
+\subsection{Input-referred noise voltage}
+
+The channel thermal noise of a MOS transistor, referred to its gate, is (Eq.~6.47 of \cite{spieler2005})
+\begin{equation}
+  e_n^2 = \gamma\,\frac{4kT}{g_m} , \qquad \gamma = \tfrac{2}{3} .
+  \label{eq:en}
+\end{equation}
+M1 alone, at $g_{m1} = \SI{453.7}{\micro\siemens}$, gives \nVrtHz{4.935}. Each other device adds a drain noise current at node A or node X; dividing by $g_{m1}$ refers it to the gate of M1. Summing powers,
+\begin{equation}
+  e_{n,\mathrm{loop}}^2 = \frac{4kT\gamma\,S}{g_{m1}^2} , \qquad
+  S = g_{m1} + g_{m8} + \frac{\left(g_{m8} - g_{m7} g_{m4}/g_{m5}\right)^2}{g_{m6}} + g_{m4} + \frac{g_{m4}^2}{g_{m5}} + g_{m7}\left(\frac{g_{m4}}{g_{m5}}\right)^2 .
+  \label{eq:s}
+\end{equation}
+M8 adds its noise current at node A, next to the signal of M1, and M4 adds its own at X. The bias devices act through the mirrors. M6 sets pbias, so its noise reaches X twice: through M8 into node A, and through M7, M5 and M4. The two paths carry the same noise with opposite signs at X, because a lower pbias pushes more current into X through M8 and pulls more out through M4. The two cancel in part: the M6 term is \SI{276.9}{\micro\siemens}, against \SI{445.4}{\micro\siemens} through M8 alone. The cascodes M2 and M3 add little, because their source resistances degenerate them; the model leaves them out, and also leaves out the factor $\alpha = 0.959$ that M4 would see.
+
+The bias devices run at $g_{m4} = \SI{26.97}{\micro\siemens}$, $g_{m5} = \SI{27.49}{\micro\siemens}$, $g_{m6} = \SI{20.49}{\micro\siemens}$, $g_{m7} = \SI{20.6}{\micro\siemens}$ and $g_{m8} = \SI{95.53}{\micro\siemens}$ (sim). \Cref{eq:s} then gives $S = \SI{899.4}{\micro\siemens}$, term by term: M1 \SI{453.7}{\micro\siemens}, M6 276.9, M8 95.5, M4 27.0, M5 26.5 and M7 \SI{19.8}{\micro\siemens}. Then $e_{n,\mathrm{loop}} = \nVrtHz{6.95}$. The noise of M6 is \SI{61}{\percent} of that of M1 and the noise of M8 \SI{21}{\percent}.
+
+The follower devices act at the output, outside the $C_f$ loop:
+\begin{equation}
+  v_{n,\mathrm{fol}}^2 = 4kT\gamma\left[\frac{1}{g_{m10}} + \frac{g_{m9}}{g_{m10}^2} + \left(\frac{g_{m9}}{g_{m12}}\right)^2 \frac{g_{m12}}{g_{m10}^2}\right] ,
+  \label{eq:fol}
+\end{equation}
+\nVrtHz{24.1} at OUT with $g_{m9} = \SI{42.85}{\micro\siemens}$, $g_{m10} = \SI{78.34}{\micro\siemens}$ and $g_{m12} = \SI{9.117}{\micro\siemens}$ (sim). A noise source in series with the gate of M1 reaches the output with the noise gain
+\begin{equation}
+  \mathrm{NG} = 1 + \frac{C_d}{\Cf} = 11
+  \label{eq:ng}
+\end{equation}
+at frequencies where the capacitors set the feedback. The gate capacitances of M1 sit on the far side of such a source and drop out. Referred to the input through NG, the follower adds little:
+\begin{equation}
+  e_n^2 = e_{n,\mathrm{loop}}^2 + \frac{v_{n,\mathrm{fol}}^2}{\mathrm{NG}^2} ,
+  \label{eq:entot}
+\end{equation}
+which gives $e_n = \nVrtHz{7.29}$ (hand).
+
+\subsection{Noise of the feedback element}
+
+$R_f$ adds a noise current $i_n^2 = 4kT/R_f$ at the input. In parallel with $C_f$, its output noise integrates to a value that does not depend on $R_f$ (Eq.~4.8 of \cite{spieler2005}):
+\begin{equation}
+  v_n^2 = \int_0^\infty \frac{4kT R_f}{1 + \left(2\pi f R_f \Cf\right)^2}\, df = \frac{kT}{\Cf} ,
+  \label{eq:ktc}
+\end{equation}
+$\sqrt{kT/\Cf} = \SI{143.9}{\micro\volt}$ for \SI{200}{\femto\farad}. Its density is $\sqrt{4kTR_f}$ below the corner $1/(2\pi R_f\Cf) = \SI{18.69}{\kilo\hertz}$: \nVrtHz{840} for \SI{42.57}{\mega\ohm}. A larger $R_f$ raises the density and lowers the corner by the same factor. A shaper that passes only frequencies well above the corner then sees less noise current: the current density $4kT/R_f$ falls as $R_f$ grows. The detector leakage adds shot noise $2qI_{\mathrm{leak}}$; $R_f$ matches it at a leakage of
+\begin{equation}
+  I_{\mathrm{eq}} = \frac{2kT}{q R_f} = \SI{1.215}{\nano\ampere} ,
+  \label{eq:ieq}
+\end{equation}
+so at \SI{10}{\pico\ampere} the reset sets the parallel noise, 120 times above the shot noise.
+
+\section{Equivalent noise charge}
+\label{sec:enc}
+
+\subsection{ENC and shape factors}
+
+For a shaper with weighting function $W(t)$ (its impulse response, peak normalised to one) and peaking time $T_S$, the equivalent noise charge is (Eq.~4.51 of \cite{spieler2005})
+\begin{equation}
+  Q_n^2 = i_n^2 F_i T_S + e_n^2 F_v \frac{C^2}{T_S} + F_{vf} A_f C^2 ,
+  \label{eq:enc}
+\end{equation}
+where $C$ is the total capacitance at the input, $i_n^2$ the parallel noise current density, $e_n^2$ the white series noise and $A_f/f$ the 1/f series noise density. The shape factors of the white terms are (Eq.~4.52 of \cite{spieler2005})
+\begin{equation}
+  F_i = \frac{1}{2T_S}\int_{-\infty}^{\infty} W(t)^2\, dt , \qquad
+  F_v = \frac{T_S}{2}\int_{-\infty}^{\infty} \left(\frac{dW}{dt}\right)^2 dt .
+  \label{eq:fifv}
+\end{equation}
+For the 1/f term, the series noise acts on $C$ as a noise current $2\pi f C e_n$; with Parseval's theorem the shape factor becomes (derived here)
+\begin{equation}
+  F_{vf} = 4\pi^2 \int_0^\infty f\, \bigl|\tilde W(f)\bigr|^2 df ,
+  \label{eq:fvf}
+\end{equation}
+where $\tilde W(f)$ is the Fourier transform of $W(t)$.
+
+A CR-(RC)$^n$ shaper with equal time constants $\tau$ peaks at $T_S = n\tau$ and has the weighting function
+\begin{equation}
+  W(t) = \left(\frac{t}{T_S}\right)^n e^{\,n\left(1 - t/T_S\right)} , \qquad t \ge 0 .
+  \label{eq:wt}
+\end{equation}
+\Cref{fig:weighting} plots it for $n$ = 1, 3 and 4. The integrals in \cref{eq:fifv,eq:fvf} reduce to factorials (derived here, with $\int_0^\infty t^m e^{-at}dt = m!/a^{m+1}$):
+\begin{align}
+  F_i &= \frac{e^{2n}\,(2n)!}{2\,n^{2n+1}\,2^{2n+1}} , \label{eq:fi} \\
+  F_v &= \frac{n}{2}\,\frac{e^{2n}}{n^{2n}} \left[\frac{n^2 (2n-2)!}{2^{2n-1}} - \frac{2n\,(2n-1)!}{2^{2n}} + \frac{(2n)!}{2^{2n+1}}\right] , \label{eq:fv} \\
+  F_{vf} &= \frac{K^2}{2n} , \qquad K = \frac{e^n\, n!}{n^n} . \label{eq:fvfn}
+\end{align}
+\Cref{tab:shape} lists the values. A numerical integration of \cref{eq:fifv} agrees to four digits, and the closed forms reproduce Table~4.1 of \cite{spieler2005} for $n$ = 1 and 4.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_weighting}
+  \caption{Weighting functions of CR-(RC)$^n$ shapers with the same peaking time, \cref{eq:wt}.}
+  \label{fig:weighting}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \caption{Shape factors of CR-(RC)$^n$ shapers, \cref{eq:fi,eq:fv,eq:fvfn} (hand), against Table 4.1 of \cite{spieler2005}.}
+  \label{tab:shape}
+  \small
+  \begin{tabular}{lccccc}
+    \toprule
+    Shaper & $F_i$ & $F_v$ & $F_{vf}$ & $4F_iF_v$ & $F_i$ / $F_v$ in \cite{spieler2005} \\
+    \midrule
+    CR-RC ($n = 1$) & 0.9236 & 0.9236 & 3.695 & 3.412 & 0.924 / 0.924 \\
+    CR-(RC)$^3$ & 0.5188 & 0.9339 & 3.320 & 1.938 & -- \\
+    CR-(RC)$^4$ & 0.4478 & 1.0234 & 3.275 & 1.833 & 0.45 / 1.02 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{ENC of this CSA}
+
+The inputs to \cref{eq:enc} are:
+\begin{itemize}
+  \item $C = C_d + \Cf + c_{gs1} + c_{gd1} = \SI{2752.5}{\femto\farad}$, all the capacitance at the input node;
+  \item $e_n = \nVrtHz{8.708}$, the simulated white noise (\cref{sec:noise-sim}), which is the better estimate than the hand \nVrtHz{7.29};
+  \item $A_f = e_n^2 f_c$ with a 1/f corner $f_c = \SI{25}{\kilo\hertz}$, an estimate from the flicker shares of a spot noise summary (\cref{sec:noise-sim}), so $A_f = \SI{1.896e-12}{\volt\squared}$;
+  \item $i_n^2 = 4kT/R_f + 2qI_{\mathrm{leak}}$ with $R_f = \SI{42.57}{\mega\ohm}$ and $I_{\mathrm{leak}} = \SI{10}{\pico\ampere}$;
+  \item a CR-(RC)$^3$ shaper with $T_S = \SI{1.1}{\micro\second}$ ($\tau = \SI{367}{\nano\second}$).
+\end{itemize}
+
+\Cref{tab:enc} gives the four terms. The series white noise sets \SI{64}{\percent} of the noise power and the reset \SI{29}{\percent}. The total, \ele{172.0}, meets the specification of 300 electrons. In silicon it corresponds to a line width of $2.35 \times \SI{3.6}{\electronvolt} \times 172.0 = \SI{1.455}{\kilo\electronvolt}$ FWHM \cite{spieler2005}, and the dynamic range up to \num{310000} electrons is \SI{65.1}{\deci\bel}.
+
+\begin{table}[ht]
+  \centering
+  \caption{ENC at $T_S = \SI{1.1}{\micro\second}$, CR-(RC)$^3$, $C_d = \SI{2}{\pico\farad}$ (hand, from the simulated $e_n$).}
+  \label{tab:enc}
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    Term & ENC (e$^-$ rms) & Share of the power \\
+    \midrule
+    Series white, \nVrtHz{8.708} & 137.8 & \SI{64.2}{\percent} \\
+    Reset, $4kT/R_f$ & 93.0 & \SI{29.3}{\percent} \\
+    Series 1/f, $f_c = \SI{25}{\kilo\hertz}$ & 43.1 & \SI{6.3}{\percent} \\
+    Detector shot noise, \SI{10}{\pico\ampere} & 8.4 & \SI{0.2}{\percent} \\
+    \midrule
+    Total & 172.0 & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{fig:enc} shows the terms against the peaking time. The series white term falls as $1/\sqrt{T_S}$ and the parallel terms rise as $\sqrt{T_S}$. They are equal at (Eq.~4.53 of \cite{spieler2005})
+\begin{equation}
+  T_{S,\mathrm{opt}} = \frac{e_n C}{i_n}\sqrt{\frac{F_v}{F_i}} = \SI{1.623}{\micro\second} ,
+  \label{eq:tsopt}
+\end{equation}
+where the ENC reaches its minimum (Eq.~4.54 of \cite{spieler2005})
+\begin{equation}
+  Q_{n,\mathrm{min}}^2 = 2 e_n i_n C \sqrt{F_i F_v} + F_{vf} A_f C^2 ,
+  \label{eq:qmin}
+\end{equation}
+\ele{166.2}. The chosen \SI{1.1}{\micro\second} gives \SI{3.5}{\percent} more. The series white term grows with the detector capacitance at
+\begin{equation}
+  \frac{dQ_n}{dC_d} = \frac{e_n}{q}\sqrt{\frac{F_v}{T_S}} = \num{50.1}\,\mathrm{e}^-/\mathrm{pF} ,
+  \label{eq:slope}
+\end{equation}
+and the total runs from \ele{101.4} with no detector to \ele{571.9} at \SI{10}{\pico\farad}. At \SI{10}{\pico\farad} the CSA misses the 300-electron specification at this peaking time.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_enc}
+  \caption{ENC against peaking time for a CR-(RC)$^3$ shaper, $C_d = \SI{2}{\pico\farad}$, \cref{eq:enc} (hand, from the simulated $e_n$).}
+  \label{fig:enc}
+\end{figure}

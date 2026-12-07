@@ -1,0 +1,10 @@
+quantity,value,unit
+baseline,0.81475,V
+minimum,0.54534,V
+swing,0.2694,V
+injected charge (164.9 nA x 330 ns),54.42e-15,C
+conversion gain,4.95e-3,V/fC
+ramp step per 25 ns (min),19.1e-3,V
+ramp step per 25 ns (max),20.3e-3,V
+recovery slope (linear part),2.897e3,V/s
+exponential tail time constant,8.7e-6,s

@@ -1,0 +1,44 @@
+\chapter{Testbenches}
+\label{app:testbenches}
+
+\section{Common setup}
+
+All runs use Cadence Virtuoso and Spectre with the nominal models of the \SI{2.5}{\volt} devices, $\VDD = \SI{1.25}{\volt}$, $\VSS = \SI{-1.25}{\volt}$, $I_{\mathrm{bias}} = \SI{5}{\micro\ampere}$ into the bias pin and $V_{b1} = \SI{270}{\milli\volt}$ on the gate of M11. The CSA sits as one instance in a testbench with a \SI{1}{\pico\farad} load capacitor from the output to ground (\path{00_setup/testbench_symbol_CL_1pF.png}). The detector is a \SI{2}{\pico\farad} capacitor from the input to ground, in parallel with the signal current source and a DC leakage source of \SI{-10}{\pico\ampere} (\path{00_setup/input_setup_pulse_leakage_Cd_2pF.png}). A negative current leaves the input node: the detector collects holes and the output falls.
+
+The screenshot \path{00_setup/schematic_drawing_later_names.png} shows a later drawing of the schematic. It swaps the names of M11 and M12, omits the reset and draws other bulk connections; \cref{fig:schematic} is the circuit of every version 2 run in this report.
+
+\section{Runs}
+
+\Cref{tab:runs} lists the runs of version 2 and the two runs of version 1 that \cref{ch:v1} uses. Paths in \path{Plots_CSA} leave out the folder name.
+
+\begin{table}[ht]
+  \centering
+  \caption{Testbench runs.}
+  \label{tab:runs}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Name & Analysis & Setup \\
+    \midrule
+    TB-01 & AC, version 1 & AC current into the input node; transimpedance plateau \\
+    TB-02 & transient, version 1 & \SI{335}{\nano\ampere} for \SI{30}{\nano\second} into the input node, \SI{10.05}{\femto\coulomb}; plot \path{07_early/tran_10fC_cursors.png} \\
+    \midrule
+    TB-05 & DC operating point & input network at DC with the leakage present; $I_D$, $V_{DS}$, $g_m$, $g_{ds}$ and region of every device, $c_{gs}$ and $c_{gd}$ of M1 \\
+    TB-06 & noise, \SI{0.1}{\hertz} to \SI{1}{\giga\hertz}, 50 points per decade & a voltage source in series with the gate of M1 (DC \SI{0}{\volt}, AC \SI{1}{\volt}) as the input-referral source, output at OUT (\path{00_setup/noise_setup_V0_at_M1_gate.png}); run A with an ideal \SI{50}{\mega\ohm} resistor in place of M11, run B with M11 \\
+    TB-07 & transient & current pulse \SI{0}{} to \SI{-165}{\nano\ampere}, delay \SI{100}{\nano\second}, edges \SI{1}{\nano\second}, width \SI{330}{\nano\second}, settling at \SI{164.9}{\nano\ampere}: \SI{54.42}{\femto\coulomb} (\path{00_setup/ipulse_full_scale_165nA_330ns.png}); leakage \SI{-10}{\pico\ampere}; the pulse repeats after about \SI{150}{\micro\second} \\
+    TB-08 & AC, \SI{1}{\hertz} to \SI{1}{\giga\hertz} & AC magnitude \SI{1}{\ampere} on the input current source \\
+    TB-09 & STB, \SI{1}{\hertz} to \SI{10}{\giga\hertz} & iprobe between the input node and the gate of M1 (\cref{fig:probe}); $C_d$ = 2 and \SI{10}{\pico\farad}; phase margin = \texttt{phaseMargin()} $+\,\SI{180}{\degree}$, because Spectre's loop gain starts at \SI{180}{\degree} for negative feedback \\
+    TB-10 & AC & \SI{1}{\ampere} AC into the input node; $C = 1/(2\pi f |V|)$ from \SI{100}{\kilo\hertz} to \SI{10}{\mega\hertz} \\
+    TB-11 & Monte Carlo & 200 points, process and mismatch, low-discrepancy sampling, seed 12345, \SI{25}{\celsius}; the STB analysis of TB-09 in each point \\
+    TB-12 & DC sweep, Monte Carlo & $R_f = \Delta V_{\mathrm{out}}/\Delta I_{\mathrm{in}}$ from a DC sweep of the input current; the same expression in a Monte Carlo set with the settings of TB-11 \\
+    TB-13 & temperature & nominal models and supply, \SIrange{-40}{60}{\celsius} in steps of \SI{20}{\celsius}, the expression of TB-12 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.75\textwidth]{00_setup/stb_probe_at_M1_gate_close_up}
+  \caption{STB probe between the input node and the gate of M1 (TB-09). Every feedback element connects on the input side of the probe, so the probe breaks both feedback paths once. The capacitor label of \SI{80.02}{\femto\farad} is stale; $C_f$ is \SI{200}{\femto\farad} in every run.}
+  \label{fig:probe}
+\end{figure}

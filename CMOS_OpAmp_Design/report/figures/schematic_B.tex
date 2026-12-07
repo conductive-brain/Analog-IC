@@ -1,0 +1,84 @@
+% Op-amp B at transistor level (circuitikz). No device sizes.
+% Every bulk is drawn (NMOS at VSS, PMOS at VDD); each device label sits above its transistor.
+\begin{circuitikz}[font=\small]
+\ctikzset{tripoles/mos style/arrows, tripoles/pmos style/nocircle}
+\def\yDD{9.8} \def\ySS{0}
+% mirror load M3, M4
+\draw (3,9.2) node[pmos,bulk,xscale=-1,anchor=S](M3){};
+\draw (6,9.2) node[pmos,bulk,anchor=S](M4){};
+\draw (M3.S) -- (3,\yDD);
+\draw (M4.S) -- (6,\yDD);
+\draw (M3.G) -- (M4.G);
+\draw (M3.bulk) -- ++(-0.35,0) node[left,font=\footnotesize]{$V_{\mathrm{DD}}$};
+\draw (M4.bulk) -- ++(0.35,0) node[right,font=\footnotesize]{$V_{\mathrm{DD}}$};
+\coordinate (n3) at ($(M3.D)+(0,-0.35)$);
+\draw (M3.D) -- (n3) -- (4.0,0|-n3) -- (4.0,0|-M3.G);
+\fill (4.0,0|-M3.G) circle(1.5pt);
+% input pair M1, M2
+\draw (3,5.6) node[nmos,bulk,anchor=D](M1){};
+\draw (6,5.6) node[nmos,bulk,xscale=-1,anchor=D](M2){};
+\draw (M3.D) -- (M1.D);
+\draw (M4.D) -- (M2.D);
+\fill (n3) circle(1.5pt);
+\draw (M1.bulk) -- ++(0.35,0) node[right,font=\footnotesize]{$V_{\mathrm{SS}}$};
+\draw (M2.bulk) -- ++(-0.35,0) node[left,font=\footnotesize]{$V_{\mathrm{SS}}$};
+\draw (M1.G) -- ++(-0.7,0) node[ocirc]{} node[above]{$V_{in.n}$};
+\draw (M2.G) -- ++(0.3,0) node[ocirc]{} node[above]{$V_{in.p}$};
+% node 2 and tail source M7
+\coordinate (n2) at (4.5,3.55);
+\draw (M1.S) |- (n2) -| (M2.S);
+\fill (n2) circle(1.5pt);
+\draw (4.5,2.9) node[nmos,bulk,anchor=D](M7){};
+\draw (n2) -- (M7.D);
+\draw (M7.S) -- (4.5,\ySS);
+\draw (M7.bulk) -- ++(0.35,0) node[right,font=\footnotesize]{$V_{\mathrm{SS}}$};
+% reference current and bias diode M6 (diode wire raised to clear the M6 label)
+\draw (0.8,2.9) node[nmos,bulk,xscale=-1,anchor=D](M6){};
+\draw (0.8,\yDD) to[I, l_=$I_B$] (0.8,4.6) -- (M6.D);
+\coordinate (n6) at ($(M6.D)+(0,0.5)$);
+\fill (n6) circle(1.5pt);
+\draw (n6) -- (1.85,0|-n6) -- (1.85,0|-M6.G);
+\draw (M6.G) -- (M7.G);
+\fill (1.85,0|-M6.G) circle(1.5pt);
+\draw (M6.S) -- (0.8,\ySS);
+\draw (M6.bulk) -- ++(-0.35,0) node[left,font=\footnotesize]{$V_{\mathrm{SS}}$};
+% bias line to M8, crossing the source wire of M7
+\coordinate (b1) at (3.3,0|-M7.G);
+\fill (b1) circle(1.5pt);
+\draw (b1) -- (3.3,0.6) -- (4.5,0.6) node[jump crossing](jx){};
+\draw (jx.east) -- (9.2,0.6) -- (9.2,0|-M7.G);
+% node 4 and common-source driver M5
+\coordinate (n4) at (6,7.3);
+\fill (n4) circle(1.5pt);
+\draw (10.3,7.3) node[pmos,bulk,anchor=bulk](M5){};
+\draw (n4) -- (M5.G);
+\draw (M5.S) -- (10.3,\yDD);
+\draw (M5.bulk) -- ++(0.35,0) node[right,font=\footnotesize]{$V_{\mathrm{DD}}$};
+% output current source M8
+\draw (10.3,2.9) node[nmos,bulk,anchor=D](M8){};
+\draw (9.2,0|-M8.G) -- (M8.G);
+\draw (M8.S) -- (10.3,\ySS);
+\draw (M8.bulk) -- ++(0.35,0) node[right,font=\footnotesize]{$V_{\mathrm{SS}}$};
+\coordinate (no) at (10.3,4.25);
+\draw (M5.D) -- (M8.D);
+\fill (no) circle(1.5pt);
+\draw (no) -- (11.8,4.25) node[ocirc]{} node[right]{$V_{\mathrm{out}}$};
+% Miller network: nulling resistor and capacitor from node 4 to the output
+\coordinate (nm) at (6,6.35);
+\fill (nm) circle(1.5pt);
+\draw (nm) -- (6.2,6.35) to[R, l=$R_z$] (7.6,6.35) to[C, l=$C_c$] (9.0,6.35);
+\draw (9.0,6.35) -- (9.3,6.35) -- (9.3,4.25) -- (no);
+% rails
+\draw (0.8,\yDD) -- (10.3,\yDD);
+\draw (0.8,\ySS) -- (10.3,\ySS);
+\fill (3,\yDD) circle(1.5pt) (6,\yDD) circle(1.5pt) (4.5,\ySS) circle(1.5pt);
+\node[above] at (5.25,\yDD) {$V_{\mathrm{DD}}$};
+\node[below] at (5.25,\ySS) {$V_{\mathrm{SS}}$};
+% node numbers (on the side away from the device labels)
+\node[right] at (3,6.45) {3};
+\node[left]  at (6,6.85) {4};
+\node[above] at (5.25,3.55) {2};
+% device labels, each centred above its transistor
+\foreach \m in {M1,M2,M3,M4,M5,M6,M7,M8}
+  \node[above, font=\footnotesize] at ($(\m.north)+(0,-0.35)$) {\m};
+\end{circuitikz}
