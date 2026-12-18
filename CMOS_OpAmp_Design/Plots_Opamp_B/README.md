@@ -6,7 +6,7 @@ Every plot here comes from a Cadence Spectre schematic (pre-layout) simulation a
 
 Node names: node 2 is the common source of the input pair, node 3 the diode side of the mirror load, node 4 the first-stage output.
 
-The report `CMOS_OpAmp_Design.pdf` shows a selection of these plots. Post-layout plots are not here: the layouts were redone, and Part 2 (`Analog Layout Design/CMOS_OpAmp_Layout`) holds the new post-layout results.
+The report `CMOS_OpAmp_Design.pdf` shows a selection of these plots. Post-layout plots are not here: the layouts were redone, and Part 2 ([Analog-Layout-Design/CMOS_OpAmp_Layout](https://github.com/conductive-brain/Analog-Layout-Design/tree/main/CMOS_OpAmp_Layout)) holds the new post-layout results.
 
 ## `01_open_loop_dc/`: Open-loop DC sweep
 
